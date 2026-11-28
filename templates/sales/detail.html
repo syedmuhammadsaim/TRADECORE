@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="tc-section py-4">
+  <div class="container max-w-800">
+    <div class="d-flex justify-content-between align-items-center mb-4 no-print">
+      <div class="d-flex gap-2">
+        <a href="{% url 'sales:list' %}" class="btn btn-tc-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i> Sales</a>
+        <a href="{% url 'sales:pos' %}" class="btn btn-tc-secondary btn-sm"><i class="bi bi-upc-scan me-1"></i> POS</a>
+      </div>
+      <div class="d-flex gap-2">
+        <button onclick="window.print();" class="btn btn-tc-primary btn-sm"><i class="bi bi-printer me-1"></i> Print Invoice</button>
+        {% if sale.status == 'completed' %}
+          <a href="{% url 'sales:return' sale.id %}" class="btn btn-outline-danger btn-sm"><i class="bi bi-arrow-return-left me-1"></i> Return Items</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Official Invoice Paper Container -->
+    <div class="tc-card p-4 p-md-5" id="printable-invoice">
+      <!-- Invoice Header -->
+      <div class="row align-items-start border-bottom pb-4 mb-4">
+        <div class="col-6">
+          <h3 class="fw-bold mb-1">{{ current_business.name }}</h3>
+          <div class="small text-muted">{{ current_business.address|default:"" }}</div>
+          <div class="small text-muted">{{ current_business.city|default:"" }}, {{ current_business.country }}</div>
+          <div class="small text-muted">Tel: {{ current_business.phone|default:"—" }}</div>
+          {% if current_business.tax_number %}
+            <div class="small text-muted">Tax ID / VAT: <strong>{{ current_business.tax_number }}</strong></div>
+          {% endif %}
+        </div>
+        <div class="col-6 text-end">
+          <h2 class="text-uppercase fw-bold text-primary mb-1">Tax Invoice</h2>
+          <div class="fs-5 fw-bold"><code>#{{ sale.invoice_number }}</code></div>
+          <div class="small text-muted">Date: {{ sale.sale_date|date:"F d, Y - H:i" }}</div>
+          <div class="mt-2">
+            <span class="badge {% if sale.payment_status == 'paid' %}bg-success{% else %}bg-warning{% endif %}">
+              {{ sale.get_payment_status_display }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bill To & Dispatch Details -->
+      <div class="row mb-4 small">
+        <div class="col-6">
+          <div class="text-uppercase fw-bold text-muted mb-1">Billed To</div>
+          {% if sale.customer %}
+            <div class="fw-bold fs-6">{{ sale.customer.name }}</div>
+            {% if sale.customer.company_name %}<div class="text-muted">{{ sale.customer.company_name }}</div>{% endif %}
+            <div class="text-muted">{{ sale.customer.phone|default:"" }}</div>
+            <div class="text-muted">{{ sale.customer.address|default:"" }}</div>
+          {% else %}
+            <div class="fw-bold fs-6">Walk-in Counter Customer</div>
+            <div class="text-muted">Direct Retail Cash Sale</div>
+          {% endif %}
+        </div>
+        <div class="col-6 text-end">
+          <div class="text-uppercase fw-bold text-muted mb-1">Fulfillment Details</div>
+          <div>Dispatched Facility: <strong>{{ sale.warehouse.name }}</strong></div>
+          <div>Cashier / Agent: <strong>{{ sale.created_by.first_name|default:"Admin Staff" }}</strong></div>
+        </div>
+      </div>
+
+      <!-- Items Table -->
+      <table class="table table-bordered mb-4 align-middle">
+        <thead class="table-light small text-uppercase">
+          <tr>
+            <th>Item & Description</th>
+            <th class="text-center">Qty</th>
+            <th class="text-end">Unit Price</th>
+            <th class="text-end">Tax Rate</th>
+            <th class="text-end">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+            <tr>
+              <td>
+                <div class="fw-bold">{{ item.product.name }}</div>
+                <div class="small text-muted">SKU: <code>{{ item.product.sku }}</code></div>
+              </td>
+              <td class="text-center fw-semibold">{{ item.quantity }}</td>
+              <td class="text-end">{{ current_business.currency_symbol }}{{ item.unit_price }}</td>
+              <td class="text-end small">{{ item.tax_rate }}%</td>
+              <td class="text-end fw-bold">{{ current_business.currency_symbol }}{{ item.total_amount }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <!-- Summary Totals -->
+      <div class="row justify-content-end mb-4">
+        <div class="col-md-5">
+          <div class="d-flex justify-content-between small text-muted py-1 border-bottom">
+            <span>Subtotal:</span>
+            <span>{{ current_business.currency_symbol }}{{ sale.subtotal }}</span>
+          </div>
+          <div class="d-flex justify-content-between small text-muted py-1 border-bottom">
+            <span>Tax Amount:</span>
+            <span>{{ current_business.currency_symbol }}{{ sale.tax_amount }}</span>
+          </div>
+          {% if sale.discount_amount > 0 %}
+            <div class="d-flex justify-content-between small text-danger py-1 border-bottom">
+              <span>Discount:</span>
+              <span>-{{ current_business.currency_symbol }}{{ sale.discount_amount }}</span>
+            </div>
+          {% endif %}
+          <div class="d-flex justify-content-between fs-5 fw-bold text-primary py-2 border-bottom">
+            <span>Total Payable:</span>
+            <span>{{ current_business.currency_symbol }}{{ sale.total_amount }}</span>
+          </div>
+          <div class="d-flex justify-content-between small fw-bold py-1">
+            <span>Amount Paid:</span>
+            <span>{{ current_business.currency_symbol }}{{ sale.paid_amount }}</span>
+          </div>
+          {% if sale.due_amount > 0 %}
+            <div class="d-flex justify-content-between small fw-bold text-danger py-1">
+              <span>Outstanding Receivable:</span>
+              <span>{{ current_business.currency_symbol }}{{ sale.due_amount }}</span>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Footer Note -->
+      <div class="text-center pt-4 border-top text-muted small">
+        Thank you for your business. Generated securely via TRADECORE Enterprise Business Platform.
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+@media print {
+  .no-print, .tc-navbar, .tc-footer, .alert { display: none !important; }
+  body { background: #fff !important; }
+  .tc-card { border: none !important; box-shadow: none !important; }
+}
+</style>
+{% endblock %}
