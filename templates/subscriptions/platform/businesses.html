@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="tc-section py-4">
+  <div class="container-fluid px-lg-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div>
+        <div class="d-flex align-items-center gap-2">
+          <a href="{% url 'subscriptions:platform_dashboard' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i></a>
+          <h2 class="fw-bold fs-3 mb-0">Platform Business Directory</h2>
+        </div>
+        <p class="text-muted small mb-0 mt-1">Tenant isolation controls, activation states, and account status management.</p>
+      </div>
+    </div>
+
+    <!-- Filter & Search Toolbar -->
+    <div class="tc-card p-3 mb-4">
+      <form method="get" class="row g-2 align-items-center">
+        <div class="col-md-6 col-lg-5">
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-search"></i></span>
+            <input type="text" name="q" class="form-control" placeholder="Search businesses by name, email, city, country..." value="{{ query }}">
+          </div>
+        </div>
+        <div class="col-md-4 col-lg-3">
+          <select name="status" class="form-select">
+            <option value="">All Account Statuses</option>
+            <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active Only</option>
+            <option value="suspended" {% if status_filter == 'suspended' %}selected{% endif %}>Suspended Only</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <button type="submit" class="btn btn-tc-secondary w-100">Filter</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Businesses Table -->
+    <div class="tc-card p-0 overflow-hidden">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light small text-muted text-uppercase">
+            <tr>
+              <th>Business Name & Type</th>
+              <th>Slug</th>
+              <th>Contact Email</th>
+              <th>Location</th>
+              <th>Members</th>
+              <th>Status</th>
+              <th>Created</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in businesses %}
+              <tr>
+                <td>
+                  <div class="fw-bold">{{ b.name }}</div>
+                  <div class="small text-muted">{{ b.get_business_type_display }}</div>
+                </td>
+                <td class="font-monospace small text-muted">{{ b.slug }}</td>
+                <td class="small">{{ b.email|default:"None specified" }}</td>
+                <td class="small">{{ b.city|default:"-" }}, {{ b.country }}</td>
+                <td class="fw-semibold">{{ b.members_count }}</td>
+                <td>
+                  {% if b.is_active %}
+                    <span class="badge bg-success-subtle text-success small">Active</span>
+                  {% else %}
+                    <span class="badge bg-danger-subtle text-danger small">Suspended</span>
+                  {% endif %}
+                </td>
+                <td class="small text-muted">{{ b.created_at|date:"M d, Y" }}</td>
+                <td class="text-end">
+                  <form method="post" action="{% url 'subscriptions:platform_toggle_status' b.id %}" class="d-inline">
+                    {% csrf_token %}
+                    {% if b.is_active %}
+                      <button type="submit" class="btn btn-outline-danger btn-sm" onclick="return confirm('Suspend tenant {{ b.name }}? Access will be temporarily blocked.');">
+                        <i class="bi bi-pause-circle me-1"></i> Suspend
+                      </button>
+                    {% else %}
+                      <button type="submit" class="btn btn-outline-success btn-sm">
+                        <i class="bi bi-play-circle me-1"></i> Activate
+                      </button>
+                    {% endif %}
+                  </form>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="8" class="text-center py-4 text-muted small">No businesses match query criteria.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

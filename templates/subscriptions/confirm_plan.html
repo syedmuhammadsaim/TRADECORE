@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="tc-section py-4">
+  <div class="container" style="max-width: 600px;">
+    <div class="tc-card p-4 p-md-5">
+      <div class="text-center mb-4">
+        <div class="tc-stat-icon bg-primary text-white fs-3 p-3 rounded-circle d-inline-flex mb-3">
+          <i class="bi bi-arrow-repeat"></i>
+        </div>
+        <h3 class="fw-bold mb-1">Confirm Subscription Plan</h3>
+        <p class="text-muted small">Upgrading {{ business.name }} to {{ plan.name }}</p>
+      </div>
+
+      <div class="bg-light p-3 rounded-3 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="text-muted small">Target Plan:</span>
+          <span class="fw-bold">{{ plan.name }}</span>
+        </div>
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="text-muted small">Monthly Price:</span>
+          <span class="fw-semibold">${{ plan.price_monthly }}/month</span>
+        </div>
+        <div class="d-flex justify-content-between align-items-center">
+          <span class="text-muted small">Yearly Discount Price:</span>
+          <span class="fw-semibold text-success">${{ plan.price_yearly }}/year</span>
+        </div>
+      </div>
+
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">Select Billing Cadence</label>
+          <div class="form-check p-3 border rounded-3 mb-2">
+            <input class="form-check-input" type="radio" name="billing_cycle" id="cycle_monthly" value="monthly" checked>
+            <label class="form-check-label d-flex justify-content-between w-100 ps-2" for="cycle_monthly">
+              <span>Monthly Recurring</span>
+              <strong class="text-primary">${{ plan.price_monthly }}/mo</strong>
+            </label>
+          </div>
+          {% if plan.price_yearly > 0 %}
+            <div class="form-check p-3 border rounded-3">
+              <input class="form-check-input" type="radio" name="billing_cycle" id="cycle_yearly" value="yearly">
+              <label class="form-check-label d-flex justify-content-between w-100 ps-2" for="cycle_yearly">
+                <span>Annual Billing (Save ~18%)</span>
+                <strong class="text-success">${{ plan.price_yearly }}/yr</strong>
+              </label>
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label fw-semibold small">Payment Settlement Method</label>
+          <select name="payment_method" class="form-select">
+            <option value="Credit Card (Visa / Mastercard)">Credit Card (Visa / Mastercard)</option>
+            <option value="Bank Direct Wire Transfer">Bank Direct Wire Transfer</option>
+            <option value="Corporate Account Invoicing">Corporate Account Invoicing</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn btn-tc-primary w-100 py-2 fw-semibold">
+          Confirm & Activate {{ plan.name }}
+        </button>
+        <a href="{% url 'subscriptions:plans' %}" class="btn btn-link text-muted w-100 text-center mt-2 small text-decoration-none">Cancel</a>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

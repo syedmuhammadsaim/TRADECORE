@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="tc-section py-4">
+  <div class="container-fluid px-lg-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div>
+        <div class="d-flex align-items-center gap-2">
+          <a href="{% url 'subscriptions:platform_dashboard' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i></a>
+          <h2 class="fw-bold fs-3 mb-0">Platform Subscriptions & Billing</h2>
+        </div>
+        <p class="text-muted small mb-0 mt-1">Tenant subscription ledgers, invoice settlements, and recurring contracts.</p>
+      </div>
+    </div>
+
+    <!-- Subscriptions List -->
+    <div class="tc-card p-4 mb-4">
+      <h5 class="fw-bold mb-3"><i class="bi bi-shield-check text-primary me-2"></i> All Active & Trial Subscriptions</h5>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light small text-muted text-uppercase">
+            <tr>
+              <th>Business Tenant</th>
+              <th>Current Tier</th>
+              <th>Status</th>
+              <th>Billing Cadence</th>
+              <th>Valid Until</th>
+              <th>Auto Renew</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for sub in subscriptions %}
+              <tr>
+                <td class="fw-bold">{{ sub.business.name }}</td>
+                <td>
+                  <span class="fw-semibold text-primary">{{ sub.plan.name }}</span>
+                  <div class="small text-muted">${{ sub.plan.price_monthly }}/mo</div>
+                </td>
+                <td>
+                  <span class="badge {% if sub.status == 'active' %}bg-success{% elif sub.status == 'trialing' %}bg-info text-dark{% else %}bg-warning text-dark{% endif %} text-uppercase small">
+                    {{ sub.get_status_display }}
+                  </span>
+                </td>
+                <td class="text-capitalize small">{{ sub.billing_cycle }}</td>
+                <td class="small text-muted">
+                  {% if sub.end_date %}
+                    {{ sub.end_date|date:"M d, Y" }}
+                  {% elif sub.trial_ends_at %}
+                    {{ sub.trial_ends_at|date:"M d, Y" }} (Trial)
+                  {% else %}
+                    Never expires
+                  {% endif %}
+                </td>
+                <td>
+                  {% if sub.auto_renew %}
+                    <span class="badge bg-success-subtle text-success small">Enabled</span>
+                  {% else %}
+                    <span class="badge bg-secondary-subtle text-secondary small">Disabled</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="6" class="text-center py-4 text-muted small">No subscriptions recorded.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Recent Invoices -->
+    <div class="tc-card p-4">
+      <h5 class="fw-bold mb-3"><i class="bi bi-receipt text-success me-2"></i> Recent Platform Invoices</h5>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light small text-muted text-uppercase">
+            <tr>
+              <th>Invoice #</th>
+              <th>Business</th>
+              <th>Plan</th>
+              <th>Amount</th>
+              <th>Payment Channel</th>
+              <th>Paid At</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for inv in recent_invoices %}
+              <tr>
+                <td class="fw-bold">{{ inv.invoice_number }}</td>
+                <td>{{ inv.business.name }}</td>
+                <td>{{ inv.plan_name }}</td>
+                <td class="fw-semibold text-success">${{ inv.amount }}</td>
+                <td class="small">{{ inv.payment_method }}</td>
+                <td class="small text-muted">{{ inv.paid_at|date:"M d, Y H:i" }}</td>
+                <td><span class="badge bg-success-subtle text-success small text-uppercase">{{ inv.status }}</span></td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="7" class="text-center py-4 text-muted small">No invoices recorded yet.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

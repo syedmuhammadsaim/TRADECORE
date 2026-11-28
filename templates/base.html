@@ -75,6 +75,14 @@
           </button>
 
           {% if user.is_authenticated %}
+            {% if user.is_platform_admin or user.is_superuser %}
+              <a href="{% url 'subscriptions:platform_dashboard' %}" class="btn btn-sm btn-outline-danger">
+                <i class="bi bi-shield-lock-fill me-1"></i> Platform Admin
+              </a>
+            {% endif %}
+            <a href="{% url 'subscriptions:my_subscription' %}" class="btn btn-sm btn-tc-secondary" title="Subscription & Limits">
+              <i class="bi bi-shield-check me-1"></i> Plan
+            </a>
             <a href="{% url 'businesses:dashboard' %}" class="btn btn-sm btn-tc-primary">
               <i class="bi bi-speedometer2 me-1"></i> Dashboard
             </a>

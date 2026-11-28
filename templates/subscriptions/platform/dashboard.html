@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="tc-section py-4">
+  <div class="container-fluid px-lg-5">
+    <!-- Top Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div>
+        <div class="d-flex align-items-center gap-2">
+          <span class="badge bg-danger text-white text-uppercase px-2 py-1 small">Platform Super Admin</span>
+          <h2 class="fw-bold fs-3 mb-0">TRADECORE SaaS Command Centre</h2>
+        </div>
+        <p class="text-muted small mb-0 mt-1">Cross-tenant operational metrics, tenant lifecycle, and SaaS revenue analytics.</p>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{% url 'subscriptions:platform_businesses' %}" class="btn btn-tc-secondary btn-sm">
+          <i class="bi bi-building me-1"></i> Manage Businesses
+        </a>
+        <a href="{% url 'subscriptions:platform_subscriptions' %}" class="btn btn-tc-secondary btn-sm">
+          <i class="bi bi-credit-card me-1"></i> Subscriptions
+        </a>
+        <a href="{% url 'subscriptions:platform_plans' %}" class="btn btn-tc-primary btn-sm">
+          <i class="bi bi-grid me-1"></i> SaaS Plans
+        </a>
+      </div>
+    </div>
+
+    <!-- Platform KPI Cards -->
+    <div class="row g-3 mb-4">
+      <div class="col-sm-6 col-lg-3">
+        <div class="tc-card p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="text-muted small fw-semibold text-uppercase">Total Tenants</span>
+            <i class="bi bi-buildings text-primary fs-4"></i>
+          </div>
+          <div class="fs-2 fw-bold">{{ total_businesses }}</div>
+          <div class="small text-muted mt-2">
+            <span class="text-success fw-semibold">{{ active_businesses }} Active</span> &bull; 
+            <span class="text-danger fw-semibold">{{ suspended_businesses }} Suspended</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-lg-3">
+        <div class="tc-card p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="text-muted small fw-semibold text-uppercase">Registered Users</span>
+            <i class="bi bi-people text-info fs-4"></i>
+          </div>
+          <div class="fs-2 fw-bold">{{ total_users }}</div>
+          <div class="small text-muted mt-2">
+            <span class="text-success fw-semibold">{{ active_users }} Active accounts</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-lg-3">
+        <div class="tc-card p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="text-muted small fw-semibold text-uppercase">Active Subscriptions</span>
+            <i class="bi bi-shield-check text-success fs-4"></i>
+          </div>
+          <div class="fs-2 fw-bold">{{ active_subscriptions }}</div>
+          <div class="small text-muted mt-2">
+            <span class="text-info fw-semibold">{{ trial_subscriptions }} Trialing</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-lg-3">
+        <div class="tc-card p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="text-muted small fw-semibold text-uppercase">Estimated MRR</span>
+            <i class="bi bi-cash-stack text-warning fs-4"></i>
+          </div>
+          <div class="fs-2 fw-bold text-success">${{ estimated_mrr|floatformat:2 }}</div>
+          <div class="small text-muted mt-2">
+            Lifetime Invoiced: ${{ total_invoiced_revenue|floatformat:2 }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Businesses & Recent Users Tables -->
+    <div class="row g-4 mb-4">
+      <!-- Businesses -->
+      <div class="col-lg-7">
+        <div class="tc-card p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0"><i class="bi bi-buildings text-primary me-2"></i> Recent Business Signups</h5>
+            <a href="{% url 'subscriptions:platform_businesses' %}" class="small text-muted text-decoration-none">View All</a>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover table-sm align-middle mb-0">
+              <thead class="table-light small text-muted text-uppercase">
+                <tr>
+                  <th>Business Name</th>
+                  <th>Industry</th>
+                  <th>Country</th>
+                  <th>Status</th>
+                  <th class="text-end">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for b in recent_businesses %}
+                  <tr>
+                    <td class="fw-bold">{{ b.name }}</td>
+                    <td class="small text-muted">{{ b.get_business_type_display }}</td>
+                    <td class="small">{{ b.country }}</td>
+                    <td>
+                      {% if b.is_active %}
+                        <span class="badge bg-success-subtle text-success small">Active</span>
+                      {% else %}
+                        <span class="badge bg-danger-subtle text-danger small">Suspended</span>
+                      {% endif %}
+                    </td>
+                    <td class="text-end">
+                      <form method="post" action="{% url 'subscriptions:platform_toggle_status' b.id %}" class="d-inline">
+                        {% csrf_token %}
+                        {% if b.is_active %}
+                          <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-2" title="Suspend Tenant">Suspend</button>
+                        {% else %}
+                          <button type="submit" class="btn btn-outline-success btn-sm py-0 px-2" title="Activate Tenant">Activate</button>
+                        {% endif %}
+                      </form>
+                    </td>
+                  </tr>
+                {% empty %}
+                  <tr>
+                    <td colspan="5" class="text-center py-4 text-muted small">No businesses created yet.</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Users -->
+      <div class="col-lg-5">
+        <div class="tc-card p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0"><i class="bi bi-person-check text-info me-2"></i> Recent Users</h5>
+            <span class="small text-muted">Platform-wide</span>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover table-sm align-middle mb-0">
+              <thead class="table-light small text-muted text-uppercase">
+                <tr>
+                  <th>User</th>
+                  <th>Role</th>
+                  <th>Joined</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for u in recent_users %}
+                  <tr>
+                    <td>
+                      <div class="fw-semibold">{{ u.get_full_name|default:u.email }}</div>
+                      <div class="small text-muted">{{ u.email }}</div>
+                    </td>
+                    <td>
+                      {% if u.is_platform_admin or u.is_superuser %}
+                        <span class="badge bg-danger text-white small">Admin</span>
+                      {% else %}
+                        <span class="badge bg-secondary-subtle text-secondary small">User</span>
+                      {% endif %}
+                    </td>
+                    <td class="small text-muted">{{ u.created_at|date:"M d" }}</td>
+                  </tr>
+                {% empty %}
+                  <tr>
+                    <td colspan="3" class="text-center py-4 text-muted small">No users found.</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
