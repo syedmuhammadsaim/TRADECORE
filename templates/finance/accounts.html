@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="tc-section py-4">
+  <div class="container-fluid px-lg-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div>
+        <h2 class="fw-bold fs-3 mb-1">Chart of Accounts & Ledgers</h2>
+        <p class="text-muted small mb-0">Financial asset accounts, liabilities, equity, and banking ledgers.</p>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{% url 'finance:pnl' %}" class="btn btn-tc-secondary btn-sm"><i class="bi bi-graph-up me-1"></i> Profit & Loss</a>
+        <a href="{% url 'finance:expenses' %}" class="btn btn-tc-secondary btn-sm"><i class="bi bi-receipt me-1"></i> Expenses</a>
+        <a href="{% url 'finance:account_create' %}" class="btn btn-tc-primary btn-sm"><i class="bi bi-plus-lg me-1"></i> Add Account</a>
+      </div>
+    </div>
+
+    <!-- Balance Summary -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-4">
+        <div class="tc-card p-3">
+          <div class="text-muted small">Total Assets (Cash, Bank & Receivables)</div>
+          <div class="fs-4 fw-bold text-success mt-1">{{ current_business.currency_symbol }}{{ total_assets }}</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="tc-card p-3">
+          <div class="text-muted small">Total Liabilities (Payables & Dues)</div>
+          <div class="fs-4 fw-bold text-danger mt-1">{{ current_business.currency_symbol }}{{ total_liabilities }}</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="tc-card p-3">
+          <div class="text-muted small">Total Equity & Capital</div>
+          <div class="fs-4 fw-bold text-primary mt-1">{{ current_business.currency_symbol }}{{ total_equity }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Accounts Table -->
+    <div class="tc-card p-0 overflow-hidden">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr class="small text-muted text-uppercase">
+            <th>Account Code</th>
+            <th>Account Name</th>
+            <th>Type</th>
+            <th class="text-end">Opening Balance</th>
+            <th class="text-end">Current Balance</th>
+            <th class="text-center">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in accounts %}
+            <tr>
+              <td><code>{{ a.code }}</code></td>
+              <td class="fw-bold">{{ a.name }}</td>
+              <td><span class="badge bg-secondary-subtle text-secondary small">{{ a.get_account_type_display }}</span></td>
+              <td class="text-end text-muted">{{ current_business.currency_symbol }}{{ a.opening_balance }}</td>
+              <td class="text-end fw-bold text-primary">{{ current_business.currency_symbol }}{{ a.current_balance }}</td>
+              <td class="text-center"><span class="badge bg-success-subtle text-success">Active</span></td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="6" class="text-center py-5 text-muted">
+                No financial accounts registered. Click "Add Account" to create your cash/bank accounts.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}
