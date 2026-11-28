@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="tc-section py-4">
+  <div class="container max-w-800">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h2 class="fw-bold fs-3 mb-1">Company Workspaces</h2>
+        <p class="text-muted small mb-0">Select or switch between your authorized business tenants.</p>
+      </div>
+      <a href="{% url 'businesses:onboarding' %}" class="btn btn-tc-primary btn-sm">
+        <i class="bi bi-plus-lg me-1"></i> Add New Business
+      </a>
+    </div>
+
+    <div class="row g-3">
+      {% for m in memberships %}
+        <div class="col-12">
+          <div class="tc-card p-4 d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center gap-3">
+              <div class="tc-feature-icon mb-0"><i class="bi bi-building"></i></div>
+              <div>
+                <h5 class="fw-bold mb-1">{{ m.business.name }}</h5>
+                <div class="small text-muted">
+                  Role: <span class="badge bg-secondary-subtle text-secondary">{{ m.get_role_display }}</span> &bull;
+                  Type: {{ m.business.get_business_type_display }} &bull;
+                  Currency: {{ m.business.currency }} ({{ m.business.currency_symbol }})
+                </div>
+              </div>
+            </div>
+
+            <div>
+              {% if current_business.id == m.business.id %}
+                <span class="badge bg-success-subtle text-success px-3 py-2 border border-success-subtle">
+                  <i class="bi bi-check-circle-fill me-1"></i> Active Workspace
+                </span>
+              {% else %}
+                <a href="{% url 'businesses:switch' m.business.id %}" class="btn btn-tc-secondary btn-sm">
+                  Switch to Workspace <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="col-12">
+          <div class="tc-card p-5 text-center">
+            <p class="text-muted mb-3">You do not belong to any active business workspaces yet.</p>
+            <a href="{% url 'businesses:onboarding' %}" class="btn btn-tc-primary">
+              Create Your First Business
+            </a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

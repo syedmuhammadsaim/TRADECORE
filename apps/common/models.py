@@ -9,6 +9,15 @@ class TimeStampedModel(models.Model):
     class Meta:
         abstract = True
 
+class TenantAwareQuerySet(models.QuerySet):
+    def for_business(self, business):
+        if not business:
+            return self.none()
+        return self.filter(business=business)
+
+class TenantAwareManager(models.Manager.from_queryset(TenantAwareQuerySet)):
+    pass
+
 class TenantAwareModel(TimeStampedModel):
     business = models.ForeignKey(
         'businesses.Business',
@@ -16,6 +25,8 @@ class TenantAwareModel(TimeStampedModel):
         related_name='%(class)s_records',
         db_index=True
     )
+
+    objects = TenantAwareManager()
 
     class Meta:
         abstract = True
