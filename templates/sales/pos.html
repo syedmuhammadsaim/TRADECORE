@@ -1,12 +1,341 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block content %}
-<section class="tc-section py-4">
-  <div class="container-fluid px-lg-5">
-    <div class="tc-card p-4">
-      <h3 class="fw-bold mb-3"><i class="bi bi-upc-scan me-2 text-primary"></i> Point of Sale (POS)</h3>
-      <p class="text-muted small">POS Terminal ready for transaction operations.</p>
+<div class="container-fluid px-lg-4 py-3">
+  <div class="row g-3">
+    <!-- Left Column: Product Selection & Barcode Scan -->
+    <div class="col-lg-7 col-xl-8">
+      <div class="tc-card p-3 mb-3">
+        <div class="row g-2 align-items-center">
+          <div class="col-md-5">
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-upc-scan"></i></span>
+              <input type="text" id="pos-search-input" class="form-control" placeholder="Scan barcode or type product name/SKU..." autofocus>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <select id="pos-warehouse-select" class="form-select">
+              {% for w in warehouses %}
+                <option value="{{ w.id }}" {% if default_warehouse.id == w.id %}selected{% endif %}>{{ w.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-3">
+            <select id="pos-category-filter" class="form-select">
+              <option value="">All Categories</option>
+              {% for cat in categories %}
+                <option value="{{ cat.id }}">{{ cat.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Product Catalog Grid -->
+      <div class="tc-card p-3" style="min-height: 520px; max-height: 650px; overflow-y: auto;">
+        <div id="product-grid" class="row g-3">
+          <!-- Dynamically populated via JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Cart & Checkout Ledger -->
+    <div class="col-lg-5 col-xl-4">
+      <div class="tc-card p-3 d-flex flex-column" style="height: calc(100vh - 120px); min-height: 600px;">
+        <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+          <h5 class="fw-bold mb-0"><i class="bi bi-cart3 text-primary me-2"></i> Current Order</h5>
+          <button id="btn-clear-cart" class="btn btn-sm btn-outline-danger">Clear</button>
+        </div>
+
+        <!-- Customer Selector -->
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Customer</label>
+          <select id="pos-customer-select" class="form-select form-select-sm">
+            <option value="">Walk-in Customer (Cash / Counter)</option>
+            {% for c in customers %}
+              <option value="{{ c.id }}">{{ c.name }} ({{ c.phone|default:"No phone" }})</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Cart Items List -->
+        <div id="cart-items" class="flex-grow-1 overflow-y-auto mb-3 border rounded p-2 bg-body-tertiary">
+          <div class="text-center text-muted py-5 small" id="cart-empty-msg">
+            <i class="bi bi-cart-x fs-2 d-block mb-2"></i>
+            Cart is empty. Click a product on the left or scan a barcode to add.
+          </div>
+        </div>
+
+        <!-- Order Summary & Checkout -->
+        <div class="border-top pt-2">
+          <div class="d-flex justify-content-between small text-muted mb-1">
+            <span>Subtotal:</span>
+            <span id="summary-subtotal">{{ current_business.currency_symbol }}0.00</span>
+          </div>
+          <div class="d-flex justify-content-between small text-muted mb-1">
+            <span>Tax (VAT):</span>
+            <span id="summary-tax">{{ current_business.currency_symbol }}0.00</span>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="small text-muted">Discount ({{ current_business.currency_symbol }}):</span>
+            <input type="number" id="input-discount" class="form-control form-control-sm text-end" style="width: 100px;" value="0" min="0" step="0.5">
+          </div>
+          <div class="d-flex justify-content-between fs-4 fw-bold text-primary border-top pt-2 mb-3">
+            <span>Total:</span>
+            <span id="summary-total">{{ current_business.currency_symbol }}0.00</span>
+          </div>
+
+          <!-- Payment Tender Selection -->
+          <div class="row g-2 mb-3">
+            <div class="col-4">
+              <input type="radio" class="btn-check" name="payment-method" id="pay-cash" value="cash" checked>
+              <label class="btn btn-outline-secondary btn-sm w-100" for="pay-cash"><i class="bi bi-cash"></i> Cash</label>
+            </div>
+            <div class="col-4">
+              <input type="radio" class="btn-check" name="payment-method" id="pay-card" value="card">
+              <label class="btn btn-outline-secondary btn-sm w-100" for="pay-card"><i class="bi bi-credit-card"></i> Card</label>
+            </div>
+            <div class="col-4">
+              <input type="radio" class="btn-check" name="payment-method" id="pay-bank" value="bank_transfer">
+              <label class="btn btn-outline-secondary btn-sm w-100" for="pay-bank"><i class="bi bi-bank"></i> Bank</label>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <div class="d-flex justify-content-between align-items-center">
+              <label class="form-label small fw-semibold mb-0">Tender Amount Paid</label>
+              <span id="change-display" class="small text-success fw-bold"></span>
+            </div>
+            <input type="number" id="input-paid-amount" class="form-control" value="0.00" step="0.5">
+          </div>
+
+          <button id="btn-checkout" class="btn btn-tc-primary w-100 py-3 fw-bold fs-6" disabled>
+            <i class="bi bi-check2-circle me-1"></i> Complete & Print Receipt
+          </button>
+        </div>
+      </div>
     </div>
   </div>
-</section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const currencySymbol = '{{ current_business.currency_symbol }}';
+  let cart = [];
+
+  const searchInput = document.getElementById('pos-search-input');
+  const warehouseSelect = document.getElementById('pos-warehouse-select');
+  const categoryFilter = document.getElementById('pos-category-filter');
+  const productGrid = document.getElementById('product-grid');
+  const cartContainer = document.getElementById('cart-items');
+  const emptyCartMsg = document.getElementById('cart-empty-msg');
+  const summarySubtotal = document.getElementById('summary-subtotal');
+  const summaryTax = document.getElementById('summary-tax');
+  const summaryTotal = document.getElementById('summary-total');
+  const discountInput = document.getElementById('input-discount');
+  const paidInput = document.getElementById('input-paid-amount');
+  const checkoutBtn = document.getElementById('btn-checkout');
+  const changeDisplay = document.getElementById('change-display');
+
+  function fetchProducts() {
+    const q = searchInput.value;
+    const cat = categoryFilter.value;
+    const wh = warehouseSelect.value;
+    fetch(`{% url 'sales:pos_search' %}?q=${encodeURIComponent(q)}&category=${encodeURIComponent(cat)}&warehouse=${encodeURIComponent(wh)}`)
+      .then(res => res.json())
+      .then(data => {
+        renderProductGrid(data.products);
+      });
+  }
+
+  function renderProductGrid(products) {
+    productGrid.innerHTML = '';
+    if (products.length === 0) {
+      productGrid.innerHTML = '<div class="col-12 text-center text-muted py-5">No products found matching query.</div>';
+      return;
+    }
+    products.forEach(p => {
+      const col = document.createElement('div');
+      col.className = 'col-sm-6 col-md-4 col-xl-3';
+      col.innerHTML = `
+        <div class="tc-card p-3 h-100 tc-card-hover cursor-pointer product-card" data-id="${p.id}" data-name="${p.name}" data-price="${p.price}" data-tax="${p.tax_rate}" data-stock="${p.stock}">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <span class="badge ${p.stock > 0 ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'} small">${p.stock} in stock</span>
+            <span class="badge bg-secondary-subtle text-secondary small">${p.sku}</span>
+          </div>
+          <div class="fw-bold text-truncate">${p.name}</div>
+          <div class="fs-5 fw-bold text-primary mt-2">${currencySymbol}${p.price.toFixed(2)}</div>
+        </div>
+      `;
+      col.querySelector('.product-card').addEventListener('click', () => addToCart(p));
+      productGrid.appendChild(col);
+    });
+  }
+
+  function addToCart(product) {
+    const existing = cart.find(i => i.product_id === product.id);
+    if (existing) {
+      existing.quantity += 1;
+    } else {
+      cart.push({
+        product_id: product.id,
+        name: product.name,
+        unit_price: product.price,
+        tax_rate: product.tax_rate,
+        quantity: 1,
+      });
+    }
+    renderCart();
+  }
+
+  function renderCart() {
+    if (cart.length === 0) {
+      cartContainer.innerHTML = '';
+      cartContainer.appendChild(emptyCartMsg);
+      emptyCartMsg.style.display = 'block';
+      checkoutBtn.disabled = true;
+      updateTotals(0, 0, 0);
+      return;
+    }
+
+    emptyCartMsg.style.display = 'none';
+    cartContainer.innerHTML = '';
+
+    let subtotal = 0;
+    let totalTax = 0;
+
+    cart.forEach((item, index) => {
+      const lineSub = item.quantity * item.unit_price;
+      const lineTax = (lineSub * item.tax_rate) / 100;
+      subtotal += lineSub;
+      totalTax += lineTax;
+
+      const itemRow = document.createElement('div');
+      itemRow.className = 'p-2 mb-2 bg-body rounded border d-flex justify-content-between align-items-center';
+      itemRow.innerHTML = `
+        <div style="max-width: 55%;">
+          <div class="fw-bold small text-truncate">${item.name}</div>
+          <div class="text-muted small">${currencySymbol}${item.unit_price.toFixed(2)} each</div>
+        </div>
+        <div class="d-flex align-items-center gap-1">
+          <button class="btn btn-sm btn-outline-secondary px-2 py-0 btn-qty-dec" data-idx="${index}">-</button>
+          <span class="small fw-bold px-1">${item.quantity}</span>
+          <button class="btn btn-sm btn-outline-secondary px-2 py-0 btn-qty-inc" data-idx="${index}">+</button>
+          <button class="btn btn-sm btn-outline-danger px-1 py-0 ms-1 btn-item-del" data-idx="${index}"><i class="bi bi-trash"></i></button>
+        </div>
+      `;
+      cartContainer.appendChild(itemRow);
+    });
+
+    cartContainer.querySelectorAll('.btn-qty-inc').forEach(btn => {
+      btn.addEventListener('click', () => {
+        cart[btn.dataset.idx].quantity += 1;
+        renderCart();
+      });
+    });
+
+    cartContainer.querySelectorAll('.btn-qty-dec').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (cart[btn.dataset.idx].quantity > 1) {
+          cart[btn.dataset.idx].quantity -= 1;
+        } else {
+          cart.splice(btn.dataset.idx, 1);
+        }
+        renderCart();
+      });
+    });
+
+    cartContainer.querySelectorAll('.btn-item-del').forEach(btn => {
+      btn.addEventListener('click', () => {
+        cart.splice(btn.dataset.idx, 1);
+        renderCart();
+      });
+    });
+
+    const discount = parseFloat(discountInput.value) || 0;
+    const finalTotal = Math.max(0, subtotal + totalTax - discount);
+
+    updateTotals(subtotal, totalTax, finalTotal);
+    paidInput.value = finalTotal.toFixed(2);
+    checkoutBtn.disabled = false;
+  }
+
+  function updateTotals(sub, tax, total) {
+    summarySubtotal.textContent = `${currencySymbol}${sub.toFixed(2)}`;
+    summaryTax.textContent = `${currencySymbol}${tax.toFixed(2)}`;
+    summaryTotal.textContent = `${currencySymbol}${total.toFixed(2)}`;
+    recalcChange();
+  }
+
+  function recalcChange() {
+    const total = parseFloat(summaryTotal.textContent.replace(currencySymbol, '')) || 0;
+    const paid = parseFloat(paidInput.value) || 0;
+    if (paid > total) {
+      changeDisplay.textContent = `Change Due: ${currencySymbol}${(paid - total).toFixed(2)}`;
+    } else {
+      changeDisplay.textContent = '';
+    }
+  }
+
+  discountInput.addEventListener('input', renderCart);
+  paidInput.addEventListener('input', recalcChange);
+  document.getElementById('btn-clear-cart').addEventListener('click', () => {
+    cart = [];
+    renderCart();
+  });
+
+  searchInput.addEventListener('input', fetchProducts);
+  categoryFilter.addEventListener('change', fetchProducts);
+  warehouseSelect.addEventListener('change', fetchProducts);
+
+  // Initial load
+  fetchProducts();
+
+  // Checkout Execution
+  checkoutBtn.addEventListener('click', function() {
+    const warehouseId = warehouseSelect.value;
+    const customerId = document.getElementById('pos-customer-select').value;
+    const paymentMethod = document.querySelector('input[name="payment-method"]:checked').value;
+    const paidAmount = parseFloat(paidInput.value) || 0;
+    const discountAmount = parseFloat(discountInput.value) || 0;
+
+    checkoutBtn.disabled = true;
+    checkoutBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Processing Sale...';
+
+    fetch("{% url 'sales:pos_checkout' %}", {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': '{{ csrf_token }}',
+      },
+      body: JSON.stringify({
+        warehouse_id: warehouseId,
+        customer_id: customerId || null,
+        payment_method: paymentMethod,
+        paid_amount: paidAmount,
+        discount_amount: discountAmount,
+        items: cart,
+      })
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.success) {
+        window.location.href = data.redirect_url;
+      } else {
+        alert('Checkout error: ' + (data.error || 'Failed to complete transaction'));
+        checkoutBtn.disabled = false;
+        checkoutBtn.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Complete & Print Receipt';
+      }
+    })
+    .catch(err => {
+      alert('Network error during checkout');
+      checkoutBtn.disabled = false;
+      checkoutBtn.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Complete & Print Receipt';
+    });
+  });
+});
+</script>
 {% endblock %}

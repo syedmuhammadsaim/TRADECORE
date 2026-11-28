@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="tc-section py-4">
+  <div class="container max-w-900">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h2 class="fw-bold fs-3 mb-1">Create Purchase Order</h2>
+        <p class="text-muted small mb-0">Record procurement from vendor and automatically update inventory stock.</p>
+      </div>
+      <a href="{% url 'purchases:list' %}" class="btn btn-tc-secondary btn-sm">Back to Purchases</a>
+    </div>
+
+    <div class="tc-card p-4 p-md-5">
+      <form method="post" id="po-form">
+        {% csrf_token %}
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Supplier / Vendor</label>
+            <select name="supplier" class="form-select" required>
+              <option value="">Select Supplier...</option>
+              {% for s in suppliers %}
+                <option value="{{ s.id }}">{{ s.company_name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Receiving Warehouse Location</label>
+            <select name="warehouse" class="form-select" required>
+              {% for w in warehouses %}
+                <option value="{{ w.id }}">{{ w.name }} ({{ w.code }})</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <!-- Dynamic Items Table -->
+        <h5 class="fw-bold mb-3 border-bottom pb-2">Purchase Line Items</h5>
+        <div class="table-responsive mb-3">
+          <table class="table table-bordered align-middle" id="items-table">
+            <thead class="table-light small">
+              <tr>
+                <th style="width: 45%;">Product</th>
+                <th style="width: 20%;">Quantity</th>
+                <th style="width: 25%;">Unit Cost ({{ current_business.currency_symbol }})</th>
+                <th style="width: 10%;"></th>
+              </tr>
+            </thead>
+            <tbody id="items-body">
+              <tr>
+                <td>
+                  <select name="product_id[]" class="form-select form-select-sm" required>
+                    <option value="">Select Product...</option>
+                    {% for p in products %}
+                      <option value="{{ p.id }}">{{ p.name }} [{{ p.sku }}]</option>
+                    {% endfor %}
+                  </select>
+                </td>
+                <td><input type="number" name="quantity[]" class="form-control form-control-sm" value="1" min="1" step="1" required></td>
+                <td><input type="number" name="unit_cost[]" class="form-control form-control-sm" value="10.00" min="0" step="0.01" required></td>
+                <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger btn-remove-row"><i class="bi bi-trash"></i></button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <button type="button" id="btn-add-row" class="btn btn-sm btn-tc-secondary mb-4">
+          <i class="bi bi-plus-lg me-1"></i> Add Another Product
+        </button>
+
+        <h5 class="fw-bold mb-3 border-bottom pb-2">Payment Settlement</h5>
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Amount Paid at Receiving</label>
+            <input type="number" name="paid_amount" class="form-control" value="0.00" min="0" step="0.5">
+            <div class="form-text small">Any remaining amount will be added to the supplier's payable ledger balance.</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Payment Method</label>
+            <select name="payment_method" class="form-select">
+              <option value="bank_transfer">Bank Transfer / Wire</option>
+              <option value="cash">Cash</option>
+              <option value="cheque">Cheque</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">PO Notes / Reference</label>
+            <textarea name="notes" class="form-control" rows="2" placeholder="e.g. Vendor Invoice #88412"></textarea>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-tc-primary px-4 py-2">
+          <i class="bi bi-check2-circle me-1"></i> Receive Goods & Update Inventory
+        </button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const addBtn = document.getElementById('btn-add-row');
+  const tbody = document.getElementById('items-body');
+
+  addBtn.addEventListener('click', function() {
+    const firstRow = tbody.querySelector('tr');
+    const clone = firstRow.cloneNode(true);
+    clone.querySelector('input[name="quantity[]"]').value = '1';
+    clone.querySelector('input[name="unit_cost[]"]').value = '10.00';
+    clone.querySelector('.btn-remove-row').addEventListener('click', function() {
+      if (tbody.querySelectorAll('tr').length > 1) {
+        clone.remove();
+      }
+    });
+    tbody.appendChild(clone);
+  });
+
+  tbody.querySelectorAll('.btn-remove-row').forEach(btn => {
+    btn.addEventListener('click', function() {
+      if (tbody.querySelectorAll('tr').length > 1) {
+        btn.closest('tr').remove();
+      }
+    });
+  });
+});
+</script>
+{% endblock %}
