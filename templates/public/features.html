@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="tc-section pt-5 pb-5">
+  <div class="container">
+    <div class="text-center max-w-700 mx-auto mb-5">
+      <div class="tc-hero-badge">
+        <i class="bi bi-grid-3x3-gap-fill"></i> Complete Feature Matrix
+      </div>
+      <h1 class="tc-hero-title">Engineered to Power Every Step of Your Business</h1>
+      <p class="tc-hero-subtitle">
+        Explore the 12 core integrated modules that make TRADECORE the ultimate platform for modern commercial operations.
+      </p>
+    </div>
+
+    <div class="row g-4 mb-5">
+      <!-- POS -->
+      <div id="pos" class="col-lg-6">
+        <div class="tc-card p-4 h-100">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="tc-feature-icon mb-0"><i class="bi bi-upc-scan"></i></div>
+            <h3 class="fw-bold fs-4 mb-0">Point of Sale (POS)</h3>
+          </div>
+          <ul class="list-unstyled d-flex flex-column gap-2 text-muted small">
+            <li><i class="bi bi-check2 text-primary me-2"></i> Instant barcode and SKU search with touch-optimized cart.</li>
+            <li><i class="bi bi-check2 text-primary me-2"></i> Multiple payment tenders: Cash, Credit/Debit Cards, Bank Transfer.</li>
+            <li><i class="bi bi-check2 text-primary me-2"></i> Split payments and automated change calculation.</li>
+            <li><i class="bi bi-check2 text-primary me-2"></i> Thermal receipt printing and PDF invoice generation.</li>
+            <li><i class="bi bi-check2 text-primary me-2"></i> Permission-gated sale returns and refunds with automated stock restore.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Inventory -->
+      <div id="inventory" class="col-lg-6">
+        <div class="tc-card p-4 h-100">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="tc-feature-icon mb-0"><i class="bi bi-boxes"></i></div>
+            <h3 class="fw-bold fs-4 mb-0">Multi-Warehouse Inventory</h3>
+          </div>
+          <ul class="list-unstyled d-flex flex-column gap-2 text-muted small">
+            <li><i class="bi bi-check2 text-primary me-2"></i> Multiple warehouses and branch-specific stock levels.</li>
+            <li><i class="bi bi-check2 text-primary me-2"></i> Inter-branch stock transfer workflows with approval tracking.</li>
+            <li><i class="bi bi-check2 text-primary me-2"></i> Automated alerts for low-stock and out-of-stock thresholds.</li>
+            <li><i class="bi bi-check2 text-primary me-2"></i> Complete stock movement ledger recording every unit in/out.</li>
+            <li><i class="bi bi-check2 text-primary me-2"></i> Damaged and returned goods adjustment accounting.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Finance -->
+      <div id="finance" class="col-lg-6">
+        <div class="tc-card p-4 h-100">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="tc-feature-icon mb-0"><i class="bi bi-calculator"></i></div>
+            <h3 class="fw-bold fs-4 mb-0">Finance & Double-Entry Ledger</h3>
+          </div>
+          <ul class="list-unstyled d-flex flex-column gap-2 text-muted small">
+            <li><i class="bi bi-check2 text-primary me-2"></i> Chart of Accounts (Cash, Bank, Receivables, Payables, Equity).</li>
+            <li><i class="bi bi-check2 text-primary me-2"></i> Automated Profit & Loss (P&L) and Cash Flow reporting.</li>
+            <li><i class="bi bi-check2 text-primary me-2"></i> Granular expense categorization and payment vouchers.</li>
+            <li><i class="bi bi-check2 text-primary me-2"></i> Immutable transaction logging preventing silent ledger edits.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Procurement -->
+      <div id="procurement" class="col-lg-6">
+        <div class="tc-card p-4 h-100">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="tc-feature-icon mb-0"><i class="bi bi-truck"></i></div>
+            <h3 class="fw-bold fs-4 mb-0">Purchases & Supplier Management</h3>
+          </div>
+          <ul class="list-unstyled d-flex flex-column gap-2 text-muted small">
+            <li><i class="bi bi-check2 text-primary me-2"></i> Comprehensive supplier directories with credit terms.</li>
+            <li><i class="bi bi-check2 text-primary me-2"></i> Purchase Orders, Goods Received Notes (GRN), and invoices.</li>
+            <li><i class="bi bi-check2 text-primary me-2"></i> Automatic inventory updates upon shipment confirmation.</li>
+            <li><i class="bi bi-check2 text-primary me-2"></i> Supplier payment schedules and payable balance tracking.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

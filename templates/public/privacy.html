@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="tc-section pt-5 pb-5">
+  <div class="container max-w-800 mx-auto">
+    <h1 class="fw-bold mb-4">Privacy Policy</h1>
+    <p class="text-muted small">Effective Date: November 2026</p>
+
+    <div class="tc-card p-4 p-md-5">
+      <h5 class="fw-bold">1. Introduction</h5>
+      <p class="text-muted small">
+        TRADECORE SaaS Technologies Inc. ("TRADECORE", "we", "our") is committed to safeguarding the data and privacy of all businesses and their respective users. This Privacy Policy details our data collection, processing, and protection protocols across all multi-tenant environments.
+      </p>
+
+      <h5 class="fw-bold mt-4">2. Business & Tenant Isolation</h5>
+      <p class="text-muted small">
+        All financial records, inventory datasets, customer directories, and employee logs entered into TRADECORE remain the exclusive intellectual property of the subscribing business tenant. We do not sell, inspect, or share customer business data with third parties.
+      </p>
+
+      <h5 class="fw-bold mt-4">3. Data Security & Encryption</h5>
+      <p class="text-muted small">
+        User credentials utilize cryptographic hashing (PBKDF2/Argon2). All data in transit is encrypted using TLS 1.3. Tenant boundaries are enforced through application-level checks and isolated database access controls.
+      </p>
+
+      <h5 class="fw-bold mt-4">4. Compliance & Contact</h5>
+      <p class="text-muted small">
+        For inquiries regarding data export, deletion, or privacy verification, contact our Data Protection Officer at privacy@tradecore.io.
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}

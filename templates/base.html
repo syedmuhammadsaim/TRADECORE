@@ -1,0 +1,202 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ page_title|default:"TRADECORE — Enterprise Business Management SaaS Platform" }}</title>
+  <meta name="description" content="TRADECORE is the unified multi-tenant enterprise business management SaaS platform designed for retail, wholesale, manufacturing, inventory, POS, and financial operations.">
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%232563eb'><path d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'/></svg>">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Bootstrap 5.3 & Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  
+  <!-- TRADECORE Enterprise CSS -->
+  <link rel="stylesheet" href="{% static 'css/tradecore.css' %}">
+  
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+  <!-- Top Announcement Bar -->
+  <div class="py-1 px-3 text-center bg-primary text-white small fw-medium">
+    <i class="bi bi-stars me-1"></i> TRADECORE 2.0 Enterprise Cloud Release is now live. Complete multi-tenant scalability.
+  </div>
+
+  <!-- Main Navigation -->
+  <nav class="navbar navbar-expand-lg tc-navbar sticky-top">
+    <div class="container">
+      <a class="tc-brand-logo" href="{% url 'public:home' %}">
+        <span class="tc-brand-badge"><i class="bi bi-layers-fill"></i></span>
+        <span>TRADE<span class="text-primary">CORE</span></span>
+      </a>
+
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#tcNavbar" aria-controls="tcNavbar" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="tcNavbar">
+        <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+          <li class="nav-item">
+            <a class="nav-link tc-nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'public:home' %}">Home</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link tc-nav-link {% if request.resolver_match.url_name == 'features' %}active{% endif %}" href="{% url 'public:features' %}">Features</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link tc-nav-link {% if request.resolver_match.url_name == 'solutions' %}active{% endif %}" href="{% url 'public:solutions' %}">Solutions</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link tc-nav-link {% if request.resolver_match.url_name == 'industries' %}active{% endif %}" href="{% url 'public:industries' %}">Industries</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link tc-nav-link {% if request.resolver_match.url_name == 'pricing' %}active{% endif %}" href="{% url 'public:pricing' %}">Pricing</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link tc-nav-link {% if request.resolver_match.url_name == 'about' %}active{% endif %}" href="{% url 'public:about' %}">About</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link tc-nav-link {% if request.resolver_match.url_name == 'contact' %}active{% endif %}" href="{% url 'public:contact' %}">Contact</a>
+          </li>
+        </ul>
+
+        <div class="d-flex align-items-center gap-2">
+          <!-- Theme Toggle -->
+          <button id="theme-toggle" class="btn btn-sm btn-outline-secondary border-0 px-2 text-secondary" title="Toggle theme" aria-label="Toggle theme">
+            <i id="theme-icon" class="bi bi-moon-stars-fill"></i>
+          </button>
+
+          {% if user.is_authenticated %}
+            <a href="{% url 'businesses:dashboard' %}" class="btn btn-sm btn-tc-primary">
+              <i class="bi bi-speedometer2 me-1"></i> Dashboard
+            </a>
+            <a href="{% url 'accounts:logout' %}" class="btn btn-sm btn-tc-secondary">
+              Sign Out
+            </a>
+          {% else %}
+            <a href="{% url 'accounts:login' %}" class="btn btn-sm btn-tc-secondary">
+              Sign In
+            </a>
+            <a href="{% url 'accounts:register' %}" class="btn btn-sm btn-tc-primary">
+              Get Started <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Flash Messages -->
+  {% if messages %}
+    <div class="container mt-3">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show tc-card shadow-sm" role="alert">
+          <i class="bi bi-info-circle-fill me-2"></i> {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- Page Body -->
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+  <footer class="tc-footer mt-5">
+    <div class="container">
+      <div class="row g-4 mb-5">
+        <div class="col-lg-4">
+          <a class="tc-brand-logo mb-3" href="{% url 'public:home' %}">
+            <span class="tc-brand-badge"><i class="bi bi-layers-fill"></i></span>
+            <span>TRADE<span class="text-primary">CORE</span></span>
+          </a>
+          <p class="text-muted small pe-lg-4">
+            TRADECORE is the unified multi-tenant business operating system empowering enterprises across retail, wholesale, manufacturing, and distribution with full transaction isolation, real-time inventory, and double-entry accounting.
+          </p>
+          <div class="d-flex gap-3 text-secondary fs-5 mt-3">
+            <a href="#" class="text-muted"><i class="bi bi-twitter-x"></i></a>
+            <a href="#" class="text-muted"><i class="bi bi-linkedin"></i></a>
+            <a href="#" class="text-muted"><i class="bi bi-github"></i></a>
+            <a href="#" class="text-muted"><i class="bi bi-youtube"></i></a>
+          </div>
+        </div>
+
+        <div class="col-6 col-md-3 col-lg-2">
+          <h6 class="fw-bold text-uppercase small text-muted mb-3">Product</h6>
+          <ul class="list-unstyled d-flex flex-column gap-2 small">
+            <li><a href="{% url 'public:features' %}">Core Features</a></li>
+            <li><a href="{% url 'public:features' %}#pos">Point of Sale (POS)</a></li>
+            <li><a href="{% url 'public:features' %}#inventory">Inventory & Warehouses</a></li>
+            <li><a href="{% url 'public:features' %}#finance">Finance & Ledger</a></li>
+            <li><a href="{% url 'public:pricing' %}">Subscription Plans</a></li>
+          </ul>
+        </div>
+
+        <div class="col-6 col-md-3 col-lg-2">
+          <h6 class="fw-bold text-uppercase small text-muted mb-3">Solutions</h6>
+          <ul class="list-unstyled d-flex flex-column gap-2 small">
+            <li><a href="{% url 'public:solutions' %}">Retail & Stores</a></li>
+            <li><a href="{% url 'public:solutions' %}">Wholesale & Trade</a></li>
+            <li><a href="{% url 'public:industries' %}">Supermarkets</a></li>
+            <li><a href="{% url 'public:industries' %}">Manufacturing</a></li>
+            <li><a href="{% url 'public:industries' %}">Pharmacies & Clinics</a></li>
+          </ul>
+        </div>
+
+        <div class="col-6 col-md-3 col-lg-2">
+          <h6 class="fw-bold text-uppercase small text-muted mb-3">Resources</h6>
+          <ul class="list-unstyled d-flex flex-column gap-2 small">
+            <li><a href="{% url 'public:help_centre' %}">Help Centre</a></li>
+            <li><a href="{% url 'public:faq' %}">FAQs</a></li>
+            <li><a href="{% url 'public:contact' %}">Contact Support</a></li>
+            <li><a href="{% url 'public:about' %}">About Company</a></li>
+          </ul>
+        </div>
+
+        <div class="col-6 col-md-3 col-lg-2">
+          <h6 class="fw-bold text-uppercase small text-muted mb-3">Legal & Security</h6>
+          <ul class="list-unstyled d-flex flex-column gap-2 small">
+            <li><a href="{% url 'public:privacy' %}">Privacy Policy</a></li>
+            <li><a href="{% url 'public:terms' %}">Terms of Service</a></li>
+            <li><a href="{% url 'public:cookies' %}">Cookie Policy</a></li>
+            <li><a href="{% url 'public:about' %}#security">Tenant Isolation</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="border-top pt-4 d-flex flex-column flex-md-row justify-content-between align-items-center gap-3 small text-muted">
+        <div>
+          &copy; 2026 TRADECORE SaaS Technologies Inc. All rights reserved. One Platform. Every Business.
+        </div>
+        <div class="d-flex gap-3">
+          <span class="badge bg-success-subtle text-success border border-success-subtle">
+            <i class="bi bi-shield-check me-1"></i> SOC2 Type II Architecture
+          </span>
+          <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+            <i class="bi bi-hdd-network me-1"></i> Multi-Tenant Isolated
+          </span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+  <!-- TRADECORE JS -->
+  <script src="{% static 'js/tradecore.js' %}"></script>
+  
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

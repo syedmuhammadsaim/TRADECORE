@@ -1,0 +1,1 @@
+"""TRADECORE Configuration Package"""

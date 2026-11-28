@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="tc-section pt-5 pb-5">
+  <div class="container">
+    <div class="row align-items-center g-5 mb-5">
+      <div class="col-lg-6">
+        <div class="tc-hero-badge">
+          <i class="bi bi-building"></i> Company Overview
+        </div>
+        <h1 class="tc-hero-title">Engineering the Backbone of Modern Commerce</h1>
+        <p class="tc-hero-subtitle">
+          TRADECORE was designed from the ground up to eliminate the friction, data silos, and operational errors common in traditional business management software.
+        </p>
+        <p class="text-muted">
+          Our core architecture guarantees multi-tenant data isolation, zero-compromise financial precision through double-entry bookkeeping, and real-time synchronization across brick-and-mortar storefronts, distributed warehouses, and corporate headquarters.
+        </p>
+      </div>
+      <div class="col-lg-6">
+        <div class="tc-card p-4 bg-body-tertiary">
+          <h4 class="fw-bold mb-3"><i class="bi bi-cpu text-primary me-2"></i> Our Architectural Pillars</h4>
+          <div class="d-flex flex-column gap-3">
+            <div class="d-flex gap-3">
+              <i class="bi bi-check-circle-fill text-success fs-5"></i>
+              <div>
+                <h6 class="fw-bold mb-1">Strict Tenant Isolation</h6>
+                <p class="text-muted small mb-0">Every query and transaction is scoped directly to the verified tenant context at the application and ORM layers.</p>
+              </div>
+            </div>
+            <div class="d-flex gap-3">
+              <i class="bi bi-check-circle-fill text-success fs-5"></i>
+              <div>
+                <h6 class="fw-bold mb-1">Double-Entry Financial Rigor</h6>
+                <p class="text-muted small mb-0">No floating-point discrepancies. Decimal-precise accounting with immutable audit trails for every debit and credit.</p>
+              </div>
+            </div>
+            <div class="d-flex gap-3">
+              <i class="bi bi-check-circle-fill text-success fs-5"></i>
+              <div>
+                <h6 class="fw-bold mb-1">High-Throughput Inventory Ledger</h6>
+                <p class="text-muted small mb-0">Transactional stock adjustments preventing accidental negative inventory and providing real-time multi-branch visibility.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Security Anchor -->
+    <div id="security" class="pt-5 border-top">
+      <div class="row g-4 align-items-center">
+        <div class="col-lg-6">
+          <span class="badge bg-primary-subtle text-primary fw-bold px-3 py-2 mb-2">SECURITY & COMPLIANCE</span>
+          <h2 class="fw-bold fs-2">Bank-Grade Protection for Enterprise Assets</h2>
+          <p class="text-muted">
+            All user sessions utilize PBKDF2/Argon2 password hashing, secure session management, and granular Role-Based Access Control (RBAC). No employee can view modules outside their designated clearance level.
+          </p>
+        </div>
+        <div class="col-lg-6">
+          <div class="row g-3">
+            <div class="col-6">
+              <div class="p-3 border rounded tc-card">
+                <i class="bi bi-shield-lock-fill text-primary fs-3 mb-2 d-block"></i>
+                <h6 class="fw-bold">Role-Based Access</h6>
+                <p class="small text-muted mb-0">Granular permissions for 8 distinct enterprise roles.</p>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="p-3 border rounded tc-card">
+                <i class="bi bi-file-earmark-lock-fill text-primary fs-3 mb-2 d-block"></i>
+                <h6 class="fw-bold">Immutable Audit Logs</h6>
+                <p class="small text-muted mb-0">Every critical financial and inventory change is recorded.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

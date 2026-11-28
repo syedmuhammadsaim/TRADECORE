@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="tc-section pt-5 pb-5">
+  <div class="container">
+    <div class="text-center max-w-700 mx-auto mb-5">
+      <div class="tc-hero-badge">
+        <i class="bi bi-tag-fill"></i> Transparent SaaS Pricing
+      </div>
+      <h1 class="tc-hero-title">Predictable Pricing for High-Growth Businesses</h1>
+      <p class="tc-hero-subtitle">
+        Every plan includes multi-tenant isolation, real-time database transactions, automated data backups, and unlimited customer accounts.
+      </p>
+    </div>
+
+    <div class="row g-4 align-items-center">
+      <!-- Free Plan -->
+      <div class="col-lg-3 col-md-6">
+        <div class="tc-card p-4 h-100">
+          <h4 class="fw-bold">Free</h4>
+          <p class="text-muted small">For single operators and startups launching their business.</p>
+          <div class="my-3">
+            <span class="fs-1 fw-bold">$0</span>
+            <span class="text-muted">/month</span>
+          </div>
+          <ul class="list-unstyled small text-muted d-flex flex-column gap-2 mb-4">
+            <li><i class="bi bi-check text-success fs-5"></i> 1 Business Account</li>
+            <li><i class="bi bi-check text-success fs-5"></i> 1 Branch Location</li>
+            <li><i class="bi bi-check text-success fs-5"></i> Up to 100 Products</li>
+            <li><i class="bi bi-check text-success fs-5"></i> Basic POS & Receipts</li>
+            <li><i class="bi bi-check text-success fs-5"></i> Community Support</li>
+          </ul>
+          <a href="{% url 'accounts:register' %}" class="btn btn-tc-secondary w-100">Get Started Free</a>
+        </div>
+      </div>
+
+      <!-- Starter Plan -->
+      <div class="col-lg-3 col-md-6">
+        <div class="tc-card p-4 h-100">
+          <h4 class="fw-bold">Starter</h4>
+          <p class="text-muted small">For active shops and small retail stores expanding operations.</p>
+          <div class="my-3">
+            <span class="fs-1 fw-bold">$29</span>
+            <span class="text-muted">/month</span>
+          </div>
+          <ul class="list-unstyled small text-muted d-flex flex-column gap-2 mb-4">
+            <li><i class="bi bi-check text-success fs-5"></i> Up to 3 Staff Users</li>
+            <li><i class="bi bi-check text-success fs-5"></i> 1 Main Branch + Warehouse</li>
+            <li><i class="bi bi-check text-success fs-5"></i> Up to 1,500 Products</li>
+            <li><i class="bi bi-check text-success fs-5"></i> Full POS & Purchases</li>
+            <li><i class="bi bi-check text-success fs-5"></i> Standard Financial Reports</li>
+          </ul>
+          <a href="{% url 'accounts:register' %}" class="btn btn-tc-secondary w-100">Start 14-Day Trial</a>
+        </div>
+      </div>
+
+      <!-- Professional Plan (Featured) -->
+      <div class="col-lg-3 col-md-6">
+        <div class="tc-card p-4 h-100 border-primary shadow position-relative">
+          <span class="badge bg-primary text-white position-absolute top-0 start-50 translate-middle px-3 py-1">MOST POPULAR</span>
+          <h4 class="fw-bold">Professional</h4>
+          <p class="text-muted small">For established businesses requiring multi-branch control.</p>
+          <div class="my-3">
+            <span class="fs-1 fw-bold text-primary">$79</span>
+            <span class="text-muted">/month</span>
+          </div>
+          <ul class="list-unstyled small text-muted d-flex flex-column gap-2 mb-4">
+            <li><i class="bi bi-check text-success fs-5"></i> Up to 15 Staff Accounts</li>
+            <li><i class="bi bi-check text-success fs-5"></i> Up to 5 Branch Locations</li>
+            <li><i class="bi bi-check text-success fs-5"></i> Unlimited Products & SKUs</li>
+            <li><i class="bi bi-check text-success fs-5"></i> Inter-Branch Stock Transfers</li>
+            <li><i class="bi bi-check text-success fs-5"></i> Double-Entry General Ledger</li>
+            <li><i class="bi bi-check text-success fs-5"></i> PDF & Excel Exports</li>
+          </ul>
+          <a href="{% url 'accounts:register' %}" class="btn btn-tc-primary w-100">Upgrade to Pro</a>
+        </div>
+      </div>
+
+      <!-- Enterprise Plan -->
+      <div class="col-lg-3 col-md-6">
+        <div class="tc-card p-4 h-100">
+          <h4 class="fw-bold">Enterprise</h4>
+          <p class="text-muted small">For large distribution networks and commercial franchises.</p>
+          <div class="my-3">
+            <span class="fs-1 fw-bold">$199</span>
+            <span class="text-muted">/month</span>
+          </div>
+          <ul class="list-unstyled small text-muted d-flex flex-column gap-2 mb-4">
+            <li><i class="bi bi-check text-success fs-5"></i> Unlimited Staff Accounts</li>
+            <li><i class="bi bi-check text-success fs-5"></i> Unlimited Branches & Warehouses</li>
+            <li><i class="bi bi-check text-success fs-5"></i> Full REST API Access</li>
+            <li><i class="bi bi-check text-success fs-5"></i> Custom Tax & Currency Engines</li>
+            <li><i class="bi bi-check text-success fs-5"></i> Dedicated Account Manager</li>
+            <li><i class="bi bi-check text-success fs-5"></i> 99.9% Uptime SLA</li>
+          </ul>
+          <a href="{% url 'public:contact' %}" class="btn btn-tc-secondary w-100">Contact Enterprise</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

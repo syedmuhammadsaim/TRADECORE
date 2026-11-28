@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="tc-section pt-5 pb-5">
+  <div class="container max-w-800 mx-auto">
+    <div class="text-center mb-5">
+      <div class="tc-hero-badge">
+        <i class="bi bi-patch-question-fill"></i> Common Queries
+      </div>
+      <h1 class="tc-hero-title fs-2">Frequently Asked Questions</h1>
+      <p class="tc-hero-subtitle">
+        Everything you need to know about TRADECORE multi-tenant business operations.
+      </p>
+    </div>
+
+    <div class="accordion tc-accordion" id="faqAccordion">
+      <div class="accordion-item tc-card mb-3">
+        <h2 class="accordion-header" id="headingOne">
+          <button class="accordion-button fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+            How does TRADECORE ensure strict tenant data isolation?
+          </button>
+        </h2>
+        <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#faqAccordion">
+          <div class="accordion-body text-muted small">
+            Every database query is strictly validated against the verified tenant context stored in the user's active session. Even if an attacker manipulates URLs or identifiers, application-layer and ORM-layer scoping guarantees they cannot view or mutate another business's products, sales, finances, or customers.
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-item tc-card mb-3">
+        <h2 class="accordion-header" id="headingTwo">
+          <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+            Can I manage multiple branches and independent warehouses?
+          </button>
+        </h2>
+        <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#faqAccordion">
+          <div class="accordion-body text-muted small">
+            Yes. Depending on your subscription plan, TRADECORE allows you to define unlimited branches and warehouses under a single business entity. You can initiate formal stock transfers, track transit status, and view branch-isolated sales performance.
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-item tc-card mb-3">
+        <h2 class="accordion-header" id="headingThree">
+          <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+            What hardware is supported for POS and barcode scanning?
+          </button>
+        </h2>
+        <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#faqAccordion">
+          <div class="accordion-body text-muted small">
+            TRADECORE supports all standard USB and Bluetooth barcode scanners (keyboard wedge mode), ESC/POS thermal receipt printers (80mm and 58mm), standard laser/inkjet printers for A4 invoices, and touch-screen tablets running modern web browsers.
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-item tc-card mb-3">
+        <h2 class="accordion-header" id="headingFour">
+          <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFour" aria-expanded="false" aria-controls="collapseFour">
+            Can we export our business records to Excel and PDF?
+          </button>
+        </h2>
+        <div id="collapseFour" class="accordion-collapse collapse" aria-labelledby="headingFour" data-bs-parent="#faqAccordion">
+          <div class="accordion-body text-muted small">
+            Yes. All primary modules—including Sales, Inventory, Customers, Suppliers, Profit & Loss, and Stock Ledgers—feature native one-click exports to Microsoft Excel (.xlsx), CSV, and publication-quality PDF documents.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
