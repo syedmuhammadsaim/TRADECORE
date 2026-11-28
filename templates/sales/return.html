@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="tc-section py-4">
+  <div class="container max-w-600">
+    <div class="tc-card p-4 p-md-5">
+      <div class="d-flex align-items-center gap-3 mb-4">
+        <div class="tc-feature-icon mb-0 bg-danger-subtle text-danger"><i class="bi bi-arrow-return-left"></i></div>
+        <div>
+          <h3 class="fw-bold mb-0">Process Sales Return</h3>
+          <p class="text-muted small mb-0">Reconcile customer returns for Invoice #{{ sale.invoice_number }}</p>
+        </div>
+      </div>
+
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Reason for Return</label>
+          <textarea name="reason" class="form-control" rows="3" placeholder="e.g. Defective item, customer changed mind" required></textarea>
+        </div>
+
+        <div class="form-check mb-4">
+          <input type="checkbox" name="restock" id="restock" class="form-check-input" checked>
+          <label class="form-check-label small fw-semibold" for="restock">
+            Return goods to inventory stock in {{ sale.warehouse.name }}
+          </label>
+        </div>
+
+        <div class="alert alert-warning small">
+          <i class="bi bi-exclamation-triangle-fill me-1"></i> Processing this return will record a reversal in the stock ledger and refund {{ current_business.currency_symbol }}{{ sale.paid_amount }}.
+        </div>
+
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-danger px-4">Confirm Return & Refund</button>
+          <a href="{% url 'sales:detail' sale.id %}" class="btn btn-tc-secondary px-3">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

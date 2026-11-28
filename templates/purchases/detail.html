@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="tc-section py-4">
+  <div class="container max-w-800">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <a href="{% url 'purchases:list' %}" class="btn btn-tc-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i> Purchases</a>
+      <button onclick="window.print();" class="btn btn-tc-primary btn-sm"><i class="bi bi-printer me-1"></i> Print PO</button>
+    </div>
+
+    <div class="tc-card p-4 p-md-5">
+      <div class="row align-items-start border-bottom pb-4 mb-4">
+        <div class="col-6">
+          <h3 class="fw-bold mb-1">{{ current_business.name }}</h3>
+          <div class="small text-muted">Receiving Warehouse: <strong>{{ purchase.warehouse.name }}</strong></div>
+        </div>
+        <div class="col-6 text-end">
+          <h2 class="text-uppercase fw-bold text-primary mb-1">Purchase Order</h2>
+          <div class="fs-5 fw-bold"><code>#{{ purchase.purchase_number }}</code></div>
+          <div class="small text-muted">Received: {{ purchase.purchase_date|date:"F d, Y - H:i" }}</div>
+        </div>
+      </div>
+
+      <div class="row mb-4 small">
+        <div class="col-6">
+          <div class="text-uppercase fw-bold text-muted mb-1">Supplier Info</div>
+          <div class="fw-bold fs-6">{{ purchase.supplier.company_name }}</div>
+          <div class="text-muted">{{ purchase.supplier.phone|default:"" }}</div>
+          <div class="text-muted">{{ purchase.supplier.address|default:"" }}</div>
+        </div>
+        <div class="col-6 text-end">
+          <div class="text-uppercase fw-bold text-muted mb-1">Status</div>
+          <div>Goods Status: <span class="badge bg-success-subtle text-success">{{ purchase.get_status_display }}</span></div>
+          <div class="mt-1">Payment: <span class="badge bg-info-subtle text-info">{{ purchase.get_payment_status_display }}</span></div>
+        </div>
+      </div>
+
+      <table class="table table-bordered mb-4 align-middle">
+        <thead class="table-light small">
+          <tr>
+            <th>Product</th>
+            <th class="text-center">Qty Received</th>
+            <th class="text-end">Unit Cost</th>
+            <th class="text-end">Subtotal</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+            <tr>
+              <td class="fw-bold">{{ item.product.name }}</td>
+              <td class="text-center fw-semibold">{{ item.quantity }}</td>
+              <td class="text-end">{{ current_business.currency_symbol }}{{ item.unit_cost }}</td>
+              <td class="text-end fw-bold">{{ current_business.currency_symbol }}{{ item.total_amount }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <div class="row justify-content-end mb-4">
+        <div class="col-md-5">
+          <div class="d-flex justify-content-between small text-muted py-1 border-bottom">
+            <span>Subtotal:</span>
+            <span>{{ current_business.currency_symbol }}{{ purchase.subtotal }}</span>
+          </div>
+          <div class="d-flex justify-content-between fs-5 fw-bold text-primary py-2 border-bottom">
+            <span>Total Cost:</span>
+            <span>{{ current_business.currency_symbol }}{{ purchase.total_amount }}</span>
+          </div>
+          <div class="d-flex justify-content-between small fw-bold py-1">
+            <span>Amount Paid:</span>
+            <span>{{ current_business.currency_symbol }}{{ purchase.paid_amount }}</span>
+          </div>
+          {% if purchase.due_amount > 0 %}
+            <div class="d-flex justify-content-between small fw-bold text-danger py-1">
+              <span>Payable to Supplier:</span>
+              <span>{{ current_business.currency_symbol }}{{ purchase.due_amount }}</span>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
