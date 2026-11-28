@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="tc-section py-4">
+  <div class="container max-w-800">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h2 class="fw-bold fs-3 mb-1">In-App Notifications</h2>
+        <p class="text-muted small mb-0">Operational alerts for low stock, sales events, and account notices.</p>
+      </div>
+    </div>
+
+    <div class="tc-card p-0 overflow-hidden">
+      <div class="list-group list-group-flush">
+        {% for n in notifications %}
+          <div class="list-group-item p-3 d-flex justify-content-between align-items-start {% if not n.is_read %}bg-body-tertiary border-start border-3 border-primary{% endif %}">
+            <div class="d-flex gap-3">
+              <div class="fs-4 text-primary">
+                {% if n.notification_type == 'low_stock' %}
+                  <i class="bi bi-exclamation-triangle-fill text-warning"></i>
+                {% elif n.notification_type == 'new_sale' %}
+                  <i class="bi bi-bag-check-fill text-success"></i>
+                {% else %}
+                  <i class="bi bi-bell-fill text-primary"></i>
+                {% endif %}
+              </div>
+              <div>
+                <h6 class="fw-bold mb-1">{{ n.title }}</h6>
+                <div class="small text-muted mb-1">{{ n.message }}</div>
+                <div class="small text-secondary">{{ n.created_at|timesince }} ago</div>
+              </div>
+            </div>
+            {% if not n.is_read %}
+              <a href="{% url 'notifications:mark_read' n.id %}" class="btn btn-sm btn-outline-secondary">Mark Read</a>
+            {% endif %}
+          </div>
+        {% empty %}
+          <div class="p-5 text-center text-muted">
+            <i class="bi bi-bell-slash fs-2 d-block mb-2"></i>
+            No unread notifications at this time.
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
