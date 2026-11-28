@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="tc-section py-4">
+  <div class="container max-w-600">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h2 class="fw-bold fs-3 mb-1">Add Financial Account</h2>
+        <p class="text-muted small mb-0">Register cash drawers, bank accounts, or liability ledgers.</p>
+      </div>
+      <a href="{% url 'finance:accounts' %}" class="btn btn-tc-secondary btn-sm">Back</a>
+    </div>
+
+    <div class="tc-card p-4 p-md-5">
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Account Code</label>
+          {{ form.code }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Account Name</label>
+          {{ form.name }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Account Category Type</label>
+          {{ form.account_type }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Opening Balance ({{ current_business.currency_symbol }})</label>
+          {{ form.opening_balance }}
+        </div>
+        <div class="mb-4">
+          <label class="form-label small fw-semibold">Description</label>
+          {{ form.description }}
+        </div>
+        <button type="submit" class="btn btn-tc-primary w-100 py-2">
+          Save Account to Chart of Accounts
+        </button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}
