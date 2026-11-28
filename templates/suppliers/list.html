@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="tc-section py-4">
+  <div class="container-fluid px-lg-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div>
+        <h2 class="fw-bold fs-3 mb-1">Suppliers & Vendors</h2>
+        <p class="text-muted small mb-0">Procurement partners, payable balances, and purchase history.</p>
+      </div>
+      <a href="{% url 'suppliers:create' %}" class="btn btn-tc-primary btn-sm">
+        <i class="bi bi-truck me-1"></i> Add Supplier
+      </a>
+    </div>
+
+    <!-- Search -->
+    <div class="tc-card p-3 mb-4">
+      <form method="get" class="row g-2">
+        <div class="col-md-6">
+          <input type="text" name="q" class="form-control" placeholder="Search by supplier name, contact, or phone..." value="{{ query }}">
+        </div>
+        <div class="col-md-2">
+          <button type="submit" class="btn btn-tc-secondary w-100">Search</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Suppliers Table -->
+    <div class="tc-card p-0 overflow-hidden">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr class="small text-muted text-uppercase">
+              <th>Company Name</th>
+              <th>Contact Person</th>
+              <th>Contact Phone</th>
+              <th>City</th>
+              <th class="text-end">Payable Balance</th>
+              <th class="text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in page_obj %}
+              <tr>
+                <td>
+                  <div class="fw-bold"><a href="{% url 'suppliers:detail' s.id %}" class="text-decoration-none">{{ s.company_name }}</a></div>
+                  {% if s.email %}<div class="small text-muted">{{ s.email }}</div>{% endif %}
+                </td>
+                <td class="small">{{ s.contact_person|default:"—" }}</td>
+                <td class="small">{{ s.phone|default:"—" }}</td>
+                <td class="small">{{ s.city|default:"—" }}</td>
+                <td class="text-end fw-bold {% if s.current_balance > 0 %}text-danger{% else %}text-muted{% endif %}">
+                  {{ current_business.currency_symbol }}{{ s.current_balance }}
+                </td>
+                <td class="text-center">
+                  <div class="btn-group btn-group-sm">
+                    <a href="{% url 'suppliers:detail' s.id %}" class="btn btn-outline-secondary" title="View"><i class="bi bi-eye"></i></a>
+                    <a href="{% url 'suppliers:edit' s.id %}" class="btn btn-outline-secondary" title="Edit"><i class="bi bi-pencil"></i></a>
+                  </div>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="6" class="text-center py-5 text-muted">
+                  No suppliers registered yet. Click "Add Supplier" to add vendor contacts.
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
