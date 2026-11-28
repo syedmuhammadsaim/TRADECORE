@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="tc-section py-4">
+  <div class="container-fluid px-lg-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h2 class="fw-bold fs-3 mb-1">Business Intelligence & Reports</h2>
+        <p class="text-muted small mb-0">Live audit analytics, financial statements, and multi-format data exports.</p>
+      </div>
+    </div>
+
+    <!-- KPI Summary Row -->
+    <div class="row g-3 mb-4">
+      <div class="col-sm-6 col-xl-4">
+        <div class="tc-card p-4">
+          <div class="text-muted small text-uppercase fw-semibold">Total Lifetime Revenue</div>
+          <div class="fs-3 fw-bold text-success mt-1">{{ current_business.currency_symbol }}{{ total_revenue }}</div>
+          <div class="small text-muted mt-2">{{ total_sales_count }} completed sales orders</div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-xl-4">
+        <div class="tc-card p-4">
+          <div class="text-muted small text-uppercase fw-semibold">Procurement Spend</div>
+          <div class="fs-3 fw-bold text-primary mt-1">{{ current_business.currency_symbol }}{{ total_purchases_spend }}</div>
+          <div class="small text-muted mt-2">Inventory vendor purchase orders</div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-xl-4">
+        <div class="tc-card p-4">
+          <div class="text-muted small text-uppercase fw-semibold">Inventory Capital Asset Value</div>
+          <div class="fs-3 fw-bold text-dark-emphasis mt-1">{{ current_business.currency_symbol }}{{ inventory_val }}</div>
+          <div class="small text-muted mt-2">Active warehouse stock cost</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reports Grid -->
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-4">
+        <div class="tc-card p-4 h-100">
+          <div class="tc-feature-icon"><i class="bi bi-graph-up-arrow"></i></div>
+          <h5 class="fw-bold">Sales & Revenue Reports</h5>
+          <p class="text-muted small">Filter historical transactions by customizable date intervals. Export official reports in Excel, PDF, or CSV.</p>
+          <a href="{% url 'reports:sales' %}" class="btn btn-tc-primary btn-sm w-100 mt-2">Open Sales Report &rarr;</a>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="tc-card p-4 h-100">
+          <div class="tc-feature-icon"><i class="bi bi-boxes"></i></div>
+          <h5 class="fw-bold">Inventory Valuation Report</h5>
+          <p class="text-muted small">Comprehensive stock asset calculation comparing purchase cost versus expected retail yield and gross profit margins.</p>
+          <a href="{% url 'reports:inventory' %}" class="btn btn-tc-primary btn-sm w-100 mt-2">Open Stock Valuation &rarr;</a>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="tc-card p-4 h-100">
+          <div class="tc-feature-icon"><i class="bi bi-file-earmark-spreadsheet"></i></div>
+          <h5 class="fw-bold">Profit & Loss Statement</h5>
+          <p class="text-muted small">Full automated income statement factoring COGS and operating expenditure vouchers.</p>
+          <a href="{% url 'finance:pnl' %}" class="btn btn-tc-primary btn-sm w-100 mt-2">Open P&L Statement &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

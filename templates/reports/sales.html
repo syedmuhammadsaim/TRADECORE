@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="tc-section py-4">
+  <div class="container-fluid px-lg-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div>
+        <h2 class="fw-bold fs-3 mb-1">Sales Performance Report</h2>
+        <p class="text-muted small mb-0">Detailed transaction ledger and export tools for {{ current_business.name }}.</p>
+      </div>
+      <!-- Export Actions -->
+      <div class="d-flex gap-2">
+        <a href="?range={{ range_filter }}&start_date={{ start_date|date:'Y-m-d' }}&end_date={{ end_date|date:'Y-m-d' }}&export=excel" class="btn btn-success btn-sm">
+          <i class="bi bi-file-earmark-excel me-1"></i> Export Excel (.xlsx)
+        </a>
+        <a href="?range={{ range_filter }}&start_date={{ start_date|date:'Y-m-d' }}&end_date={{ end_date|date:'Y-m-d' }}&export=pdf" class="btn btn-danger btn-sm">
+          <i class="bi bi-file-earmark-pdf me-1"></i> Export PDF
+        </a>
+        <a href="?range={{ range_filter }}&start_date={{ start_date|date:'Y-m-d' }}&end_date={{ end_date|date:'Y-m-d' }}&export=csv" class="btn btn-tc-secondary btn-sm">
+          <i class="bi bi-file-earmark-text me-1"></i> CSV
+        </a>
+      </div>
+    </div>
+
+    <!-- Date Range Filter Bar -->
+    <div class="tc-card p-3 mb-4">
+      <div class="d-flex flex-wrap gap-2 align-items-center">
+        <span class="small fw-bold text-muted text-uppercase me-2">Date Range:</span>
+        <a href="?range=today" class="btn btn-sm {% if range_filter == 'today' %}btn-primary{% else %}btn-outline-secondary{% endif %}">Today</a>
+        <a href="?range=yesterday" class="btn btn-sm {% if range_filter == 'yesterday' %}btn-primary{% else %}btn-outline-secondary{% endif %}">Yesterday</a>
+        <a href="?range=last_7_days" class="btn btn-sm {% if range_filter == 'last_7_days' %}btn-primary{% else %}btn-outline-secondary{% endif %}">Last 7 Days</a>
+        <a href="?range=last_30_days" class="btn btn-sm {% if range_filter == 'last_30_days' %}btn-primary{% else %}btn-outline-secondary{% endif %}">Last 30 Days</a>
+        <a href="?range=this_month" class="btn btn-sm {% if range_filter == 'this_month' %}btn-primary{% else %}btn-outline-secondary{% endif %}">This Month</a>
+      </div>
+    </div>
+
+    <!-- Summary KPI Cards -->
+    <div class="row g-3 mb-4">
+      <div class="col-sm-6 col-md-3">
+        <div class="tc-card p-3">
+          <div class="text-muted small">Period Revenue</div>
+          <div class="fs-4 fw-bold text-success mt-1">{{ current_business.currency_symbol }}{{ summary.total_revenue|default:"0.00" }}</div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-md-3">
+        <div class="tc-card p-3">
+          <div class="text-muted small">Total Orders</div>
+          <div class="fs-4 fw-bold mt-1">{{ summary.order_count|default:"0" }}</div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-md-3">
+        <div class="tc-card p-3">
+          <div class="text-muted small">Average Order Value</div>
+          <div class="fs-4 fw-bold text-primary mt-1">{{ current_business.currency_symbol }}{{ summary.avg_order|floatformat:2|default:"0.00" }}</div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-md-3">
+        <div class="tc-card p-3">
+          <div class="text-muted small">Collected Cash/Card</div>
+          <div class="fs-4 fw-bold text-muted mt-1">{{ current_business.currency_symbol }}{{ summary.total_paid|default:"0.00" }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="tc-card p-0 overflow-hidden">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr class="small text-muted text-uppercase">
+            <th>Invoice #</th>
+            <th>Timestamp</th>
+            <th>Customer</th>
+            <th>Warehouse</th>
+            <th>Payment Status</th>
+            <th class="text-end">Subtotal</th>
+            <th class="text-end">Tax</th>
+            <th class="text-end">Total Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in sales %}
+            <tr>
+              <td><code>{{ s.invoice_number }}</code></td>
+              <td class="small text-muted">{{ s.sale_date|date:"Y-m-d H:i" }}</td>
+              <td>{{ s.customer.name|default:"Walk-in Counter" }}</td>
+              <td class="small">{{ s.warehouse.name }}</td>
+              <td><span class="badge bg-success-subtle text-success small">{{ s.get_payment_status_display }}</span></td>
+              <td class="text-end text-muted">{{ current_business.currency_symbol }}{{ s.subtotal }}</td>
+              <td class="text-end text-muted">{{ current_business.currency_symbol }}{{ s.tax_amount }}</td>
+              <td class="text-end fw-bold text-primary">{{ current_business.currency_symbol }}{{ s.total_amount }}</td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="8" class="text-center py-5 text-muted">No sales orders found for selected date interval.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}
