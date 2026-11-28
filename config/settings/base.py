@@ -4,9 +4,8 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
-# Add apps directory to Python path
+# Add BASE_DIR to Python path
 sys.path.insert(0, str(BASE_DIR))
-sys.path.insert(0, str(BASE_DIR / 'apps'))
 
 SECRET_KEY = os.getenv('SECRET_KEY', 'tradecore-saas-enterprise-insecure-secret-key-development')
 DEBUG = os.getenv('DEBUG', 'True').lower() in ('true', '1', 'yes')
