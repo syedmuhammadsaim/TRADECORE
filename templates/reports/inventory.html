@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="tc-section py-4">
+  <div class="container-fluid px-lg-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h2 class="fw-bold fs-3 mb-1">Inventory Asset Valuation</h2>
+        <p class="text-muted small mb-0">Capital asset valuation across all warehouses and storage locations.</p>
+      </div>
+      <button onclick="window.print();" class="btn btn-tc-secondary btn-sm"><i class="bi bi-printer me-1"></i> Print Valuation</button>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-sm-6 col-md-3">
+        <div class="tc-card p-3">
+          <div class="text-muted small">Total Stock Units</div>
+          <div class="fs-4 fw-bold mt-1">{{ total_units }}</div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-md-3">
+        <div class="tc-card p-3">
+          <div class="text-muted small">Cost Value (Capital Invested)</div>
+          <div class="fs-4 fw-bold text-danger mt-1">{{ current_business.currency_symbol }}{{ total_cost_valuation }}</div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-md-3">
+        <div class="tc-card p-3">
+          <div class="text-muted small">Retail Expected Yield</div>
+          <div class="fs-4 fw-bold text-primary mt-1">{{ current_business.currency_symbol }}{{ total_retail_valuation }}</div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-md-3">
+        <div class="tc-card p-3">
+          <div class="text-muted small">Projected Gross Margin</div>
+          <div class="fs-4 fw-bold text-success mt-1">{{ current_business.currency_symbol }}{{ potential_margin }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tc-card p-0 overflow-hidden">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr class="small text-muted text-uppercase">
+            <th>Product</th>
+            <th>SKU</th>
+            <th>Warehouse</th>
+            <th class="text-end">On Hand</th>
+            <th class="text-end">Cost Price</th>
+            <th class="text-end">Selling Price</th>
+            <th class="text-end">Asset Valuation (Cost)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in stocks %}
+            <tr>
+              <td class="fw-bold">{{ s.product.name }}</td>
+              <td><code>{{ s.product.sku }}</code></td>
+              <td>{{ s.warehouse.name }}</td>
+              <td class="text-end fw-semibold">{{ s.quantity }}</td>
+              <td class="text-end text-muted">{{ current_business.currency_symbol }}{{ s.product.purchase_price }}</td>
+              <td class="text-end text-muted">{{ current_business.currency_symbol }}{{ s.product.selling_price }}</td>
+              <td class="text-end fw-bold text-primary">
+                {{ current_business.currency_symbol }}{% widthratio s.quantity 1 s.product.purchase_price %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="7" class="text-center py-5 text-muted">No stock records found to value.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}
