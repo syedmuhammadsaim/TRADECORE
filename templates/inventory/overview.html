@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="tc-section py-4">
+  <div class="container-fluid px-lg-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div>
+        <h2 class="fw-bold fs-3 mb-1">Inventory Management</h2>
+        <p class="text-muted small mb-0">Track stock quantities across warehouses and storefront branches.</p>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{% url 'inventory:warehouses' %}" class="btn btn-tc-secondary btn-sm">Warehouses</a>
+        <a href="{% url 'inventory:adjust' %}" class="btn btn-tc-secondary btn-sm"><i class="bi bi-sliders me-1"></i> Stock Adjustment</a>
+        <a href="{% url 'inventory:transfer' %}" class="btn btn-tc-primary btn-sm"><i class="bi bi-arrow-left-right me-1"></i> Stock Transfer</a>
+      </div>
+    </div>
+
+    <!-- Filter by warehouse -->
+    <div class="tc-card p-3 mb-4">
+      <form method="get" class="row g-2 align-items-center">
+        <div class="col-md-4">
+          <select name="warehouse" class="form-select">
+            <option value="">All Warehouses</option>
+            {% for w in warehouses %}
+              <option value="{{ w.id }}" {% if selected_warehouse == w.id|stringformat:"s" %}selected{% endif %}>{{ w.name }} ({{ w.code }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <button type="submit" class="btn btn-tc-secondary w-100">Filter Location</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Stock Table -->
+    <div class="tc-card p-0 overflow-hidden">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr class="small text-muted text-uppercase">
+              <th>Product</th>
+              <th>SKU</th>
+              <th>Warehouse</th>
+              <th class="text-end">On Hand</th>
+              <th class="text-end">Reserved</th>
+              <th class="text-end">Available</th>
+              <th class="text-center">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in page_obj %}
+              <tr>
+                <td class="fw-bold">{{ s.product.name }}</td>
+                <td><code>{{ s.product.sku }}</code></td>
+                <td>{{ s.warehouse.name }}</td>
+                <td class="text-end fw-bold">{{ s.quantity }}</td>
+                <td class="text-end text-muted">{{ s.reserved_quantity }}</td>
+                <td class="text-end fw-bold text-primary">{{ s.available_quantity }}</td>
+                <td class="text-center">
+                  {% if s.quantity <= s.product.alert_quantity %}
+                    <span class="badge bg-danger-subtle text-danger px-2 py-1">Low Stock</span>
+                  {% else %}
+                    <span class="badge bg-success-subtle text-success px-2 py-1">In Stock</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="7" class="text-center py-5 text-muted">
+                  No stock records available. Add products or initialize warehouses.
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

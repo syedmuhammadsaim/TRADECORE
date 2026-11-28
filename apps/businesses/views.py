@@ -90,12 +90,50 @@ def business_list(request):
         'page_title': 'My Business Workspaces — TRADECORE'
     })
 
+from django.db.models import Sum, F, Q
+from apps.products.models import Product
+from apps.inventory.models import Warehouse, Stock, StockMovement
+from apps.customers.models import Customer
+from apps.suppliers.models import Supplier
+
 @login_required
 def dashboard(request):
     if not getattr(request, 'business', None):
         return redirect('businesses:onboarding')
 
+    business = request.business
+
+    # Live Database Metrics
+    total_products = Product.objects.for_business(business).filter(is_active=True).count()
+    total_customers = Customer.objects.for_business(business).filter(is_active=True).count()
+    total_suppliers = Supplier.objects.for_business(business).filter(is_active=True).count()
+    total_warehouses = Warehouse.objects.for_business(business).filter(is_active=True).count()
+
+    total_receivables = Customer.objects.for_business(business).filter(current_balance__gt=0).aggregate(
+        total=Sum('current_balance')
+    )['total'] or 0
+
+    total_payables = Supplier.objects.for_business(business).filter(current_balance__gt=0).aggregate(
+        total=Sum('current_balance')
+    )['total'] or 0
+
+    low_stock_items = Stock.objects.for_business(business).filter(
+        quantity__lte=F('product__alert_quantity')
+    ).select_related('product', 'warehouse')[:6]
+
+    recent_movements = StockMovement.objects.for_business(business).select_related(
+        'product', 'warehouse', 'created_by'
+    )[:6]
+
     return render(request, 'dashboard/index.html', {
-        'page_title': f'{request.business.name} — Enterprise Dashboard',
-        'business': request.business,
+        'page_title': f'{business.name} — Enterprise Dashboard',
+        'business': business,
+        'total_products': total_products,
+        'total_customers': total_customers,
+        'total_suppliers': total_suppliers,
+        'total_warehouses': total_warehouses,
+        'total_receivables': total_receivables,
+        'total_payables': total_payables,
+        'low_stock_items': low_stock_items,
+        'recent_movements': recent_movements,
     })

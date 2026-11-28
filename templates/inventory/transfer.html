@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="tc-section py-4">
+  <div class="container max-w-700">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h2 class="fw-bold fs-3 mb-1">Inter-Warehouse Stock Transfer</h2>
+        <p class="text-muted small mb-0">Transfer inventory seamlessly between corporate warehouses and storefronts.</p>
+      </div>
+      <a href="{% url 'inventory:overview' %}" class="btn btn-tc-secondary btn-sm">Back to Inventory</a>
+    </div>
+
+    <div class="tc-card p-4 p-md-5">
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Source Warehouse (From)</label>
+            {{ form.from_warehouse }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Destination Warehouse (To)</label>
+            {{ form.to_warehouse }}
+            {% if form.to_warehouse.errors %}<div class="text-danger small">{{ form.to_warehouse.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-md-8">
+            <label class="form-label small fw-semibold">Product Item</label>
+            {{ form.product }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Transfer Quantity</label>
+            {{ form.quantity }}
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Dispatch Notes / Vehicle Reference</label>
+            {{ form.notes }}
+          </div>
+          <div class="col-12 mt-4 pt-3 border-top">
+            <button type="submit" class="btn btn-tc-primary px-4 py-2">
+              <i class="bi bi-arrow-left-right me-1"></i> Execute Transfer
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}
