@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="tc-section py-4">
+  <div class="container-fluid px-lg-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div>
+        <h2 class="fw-bold fs-3 mb-1">Subscription & Plan Limits</h2>
+        <p class="text-muted small mb-0">Manage billing tier, resource quotas, and commercial subscription for {{ business.name }}.</p>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{% url 'subscriptions:plans' %}" class="btn btn-tc-primary btn-sm">
+          <i class="bi bi-arrow-up-circle me-1"></i> Upgrade / Change Plan
+        </a>
+      </div>
+    </div>
+
+    <!-- Current Tier Banner -->
+    <div class="tc-card p-4 mb-4 border-start border-4 border-primary">
+      <div class="row align-items-center g-3">
+        <div class="col-md-7">
+          <div class="d-flex align-items-center gap-3">
+            <div class="tc-stat-icon bg-primary text-white fs-4 p-3 rounded-3">
+              <i class="bi bi-shield-check"></i>
+            </div>
+            <div>
+              <div class="d-flex align-items-center gap-2">
+                <h4 class="fw-bold mb-0">{{ plan.name }}</h4>
+                <span class="badge {% if subscription.status == 'active' %}bg-success{% elif subscription.status == 'trialing' %}bg-info text-dark{% else %}bg-warning text-dark{% endif %} text-uppercase small">
+                  {{ subscription.get_status_display }}
+                </span>
+                <span class="badge bg-secondary-subtle text-secondary small text-uppercase">
+                  {{ subscription.get_billing_cycle_display }}
+                </span>
+              </div>
+              <p class="text-muted small mb-0 mt-1">{{ plan.description }}</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-5 text-md-end">
+          <div class="fs-4 fw-bold text-primary">
+            {% if subscription.billing_cycle == 'yearly' %}
+              ${{ plan.price_yearly }} <span class="fs-6 text-muted fw-normal">/year</span>
+            {% else %}
+              ${{ plan.price_monthly }} <span class="fs-6 text-muted fw-normal">/month</span>
+            {% endif %}
+          </div>
+          <div class="small text-muted mt-1">
+            {% if subscription.status == 'trialing' %}
+              Trial ends in <strong>{{ subscription.days_remaining }} days</strong> ({{ subscription.trial_ends_at|date:"M d, Y" }})
+            {% elif subscription.end_date %}
+              Renews / expires on <strong>{{ subscription.end_date|date:"M d, Y" }}</strong>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Resource Quota Gauges -->
+    <h5 class="fw-bold mb-3"><i class="bi bi-pie-chart text-primary me-2"></i> Resource Allocation & Usage</h5>
+    <div class="row g-4 mb-4">
+      <!-- Users Gauge -->
+      <div class="col-sm-6 col-lg-3">
+        <div class="tc-card p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="text-muted small fw-semibold text-uppercase">Active Team</span>
+            <i class="bi bi-people text-primary fs-5"></i>
+          </div>
+          <div class="fs-3 fw-bold">{{ usage.users.current }} <span class="fs-6 text-muted fw-normal">/ {{ usage.users.limit }}</span></div>
+          <div class="progress mt-3" style="height: 6px;">
+            <div class="progress-bar {% if usage.users.percent > 90 %}bg-danger{% elif usage.users.percent > 70 %}bg-warning{% else %}bg-primary{% endif %}" role="progressbar" style="width: {{ usage.users.percent }}%;"></div>
+          </div>
+          <div class="small text-muted mt-2 d-flex justify-content-between">
+            <span>{{ usage.users.percent }}% utilized</span>
+            <span>{{ usage.users.remaining }} remaining</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Products Gauge -->
+      <div class="col-sm-6 col-lg-3">
+        <div class="tc-card p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="text-muted small fw-semibold text-uppercase">Products Catalog</span>
+            <i class="bi bi-box-seam text-info fs-5"></i>
+          </div>
+          <div class="fs-3 fw-bold">{{ usage.products.current }} <span class="fs-6 text-muted fw-normal">/ {{ usage.products.limit }}</span></div>
+          <div class="progress mt-3" style="height: 6px;">
+            <div class="progress-bar {% if usage.products.percent > 90 %}bg-danger{% elif usage.products.percent > 70 %}bg-warning{% else %}bg-info{% endif %}" role="progressbar" style="width: {{ usage.products.percent }}%;"></div>
+          </div>
+          <div class="small text-muted mt-2 d-flex justify-content-between">
+            <span>{{ usage.products.percent }}% utilized</span>
+            <span>{{ usage.products.remaining }} remaining</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Branches Gauge -->
+      <div class="col-sm-6 col-lg-3">
+        <div class="tc-card p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="text-muted small fw-semibold text-uppercase">Stores & Branches</span>
+            <i class="bi bi-building text-warning fs-5"></i>
+          </div>
+          <div class="fs-3 fw-bold">{{ usage.branches.current }} <span class="fs-6 text-muted fw-normal">/ {{ usage.branches.limit }}</span></div>
+          <div class="progress mt-3" style="height: 6px;">
+            <div class="progress-bar {% if usage.branches.percent > 90 %}bg-danger{% elif usage.branches.percent > 70 %}bg-warning{% else %}bg-warning{% endif %}" role="progressbar" style="width: {{ usage.branches.percent }}%;"></div>
+          </div>
+          <div class="small text-muted mt-2 d-flex justify-content-between">
+            <span>{{ usage.branches.percent }}% utilized</span>
+            <span>{{ usage.branches.remaining }} remaining</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Warehouses Gauge -->
+      <div class="col-sm-6 col-lg-3">
+        <div class="tc-card p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="text-muted small fw-semibold text-uppercase">Warehouses</span>
+            <i class="bi bi-archive text-success fs-5"></i>
+          </div>
+          <div class="fs-3 fw-bold">{{ usage.warehouses.current }} <span class="fs-6 text-muted fw-normal">/ {{ usage.warehouses.limit }}</span></div>
+          <div class="progress mt-3" style="height: 6px;">
+            <div class="progress-bar {% if usage.warehouses.percent > 90 %}bg-danger{% elif usage.warehouses.percent > 70 %}bg-warning{% else %}bg-success{% endif %}" role="progressbar" style="width: {{ usage.warehouses.percent }}%;"></div>
+          </div>
+          <div class="small text-muted mt-2 d-flex justify-content-between">
+            <span>{{ usage.warehouses.percent }}% utilized</span>
+            <span>{{ usage.warehouses.remaining }} remaining</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Invoices & Billing History -->
+    <div class="tc-card p-4">
+      <h5 class="fw-bold mb-3"><i class="bi bi-receipt text-primary me-2"></i> Subscription Invoices</h5>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light small text-muted text-uppercase">
+            <tr>
+              <th>Invoice #</th>
+              <th>Plan</th>
+              <th>Billing Cycle</th>
+              <th>Amount</th>
+              <th>Payment Method</th>
+              <th>Paid At</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for inv in recent_invoices %}
+              <tr>
+                <td class="fw-bold">{{ inv.invoice_number }}</td>
+                <td>{{ inv.plan_name }}</td>
+                <td class="text-capitalize">{{ inv.billing_cycle }}</td>
+                <td class="fw-semibold">${{ inv.amount }}</td>
+                <td>{{ inv.payment_method }}</td>
+                <td class="small text-muted">{{ inv.paid_at|date:"M d, Y H:i" }}</td>
+                <td><span class="badge bg-success-subtle text-success small text-uppercase">{{ inv.status }}</span></td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="7" class="text-center py-4 text-muted small">No billing statements recorded yet.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

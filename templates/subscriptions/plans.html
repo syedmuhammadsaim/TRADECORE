@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="tc-section py-4">
+  <div class="container-fluid px-lg-5">
+    <div class="text-center mb-5">
+      <span class="badge bg-primary-subtle text-primary text-uppercase px-3 py-2 fw-semibold">Flexible SaaS Tiers</span>
+      <h2 class="fw-bold fs-2 mt-2 mb-2">Scale Your Business with Confidence</h2>
+      <p class="text-muted col-lg-6 mx-auto">Choose the operational tier built for your business volume. Instant activation, prorated adjustments, and guaranteed multi-tenant data isolation.</p>
+    </div>
+
+    <!-- Plans Matrix -->
+    <div class="row g-4 justify-content-center align-items-stretch">
+      {% for p in plans %}
+        <div class="col-md-6 col-lg-4">
+          <div class="tc-card p-4 h-100 d-flex flex-column position-relative {% if p.is_popular %}border-primary border-2 shadow{% endif %}">
+            {% if p.is_popular %}
+              <div class="position-absolute top-0 start-50 translate-middle">
+                <span class="badge bg-primary text-white text-uppercase px-3 py-1 shadow-sm">Most Popular Choice</span>
+              </div>
+            {% endif %}
+
+            <div class="mb-3">
+              <h4 class="fw-bold mb-1">{{ p.name }}</h4>
+              <p class="text-muted small">{{ p.description }}</p>
+            </div>
+
+            <div class="mb-4">
+              <span class="display-6 fw-bold">${{ p.price_monthly }}</span>
+              <span class="text-muted small">/ month</span>
+              {% if p.price_yearly > 0 %}
+                <div class="small text-success fw-medium">or ${{ p.price_yearly }}/year (save 18%)</div>
+              {% endif %}
+            </div>
+
+            <hr class="border-secondary-subtle">
+
+            <div class="mb-4 flex-grow-1">
+              <h6 class="small text-uppercase fw-bold text-muted mb-3">Resource Quotas</h6>
+              <ul class="list-unstyled small d-flex flex-column gap-2 mb-4">
+                <li><i class="bi bi-check-circle-fill text-primary me-2"></i> <strong>{% if p.max_users == -1 %}Unlimited{% else %}{{ p.max_users }}{% endif %}</strong> Team Users</li>
+                <li><i class="bi bi-check-circle-fill text-primary me-2"></i> <strong>{% if p.max_products == -1 %}Unlimited{% else %}{{ p.max_products }}{% endif %}</strong> Products & SKUs</li>
+                <li><i class="bi bi-check-circle-fill text-primary me-2"></i> <strong>{% if p.max_branches == -1 %}Unlimited{% else %}{{ p.max_branches }}{% endif %}</strong> Retail Stores / Branches</li>
+                <li><i class="bi bi-check-circle-fill text-primary me-2"></i> <strong>{% if p.max_warehouses == -1 %}Unlimited{% else %}{{ p.max_warehouses }}{% endif %}</strong> Warehouses & Depots</li>
+              </ul>
+
+              <h6 class="small text-uppercase fw-bold text-muted mb-3">Included Capabilities</h6>
+              <ul class="list-unstyled small d-flex flex-column gap-2">
+                {% for feat in p.features %}
+                  <li><i class="bi bi-check-lg text-success me-2 fw-bold"></i> {{ feat }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+
+            <div class="mt-auto">
+              {% if current_subscription.plan.id == p.id %}
+                <button class="btn btn-secondary w-100 disabled" disabled>
+                  <i class="bi bi-check2-circle me-1"></i> Current Plan
+                </button>
+              {% else %}
+                <a href="{% url 'subscriptions:select_plan' p.id %}" class="btn {% if p.is_popular %}btn-tc-primary{% else %}btn-tc-secondary{% endif %} w-100">
+                  Select {{ p.name }}
+                </a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

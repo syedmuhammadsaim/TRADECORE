@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="tc-section py-4">
+  <div class="container-fluid px-lg-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div>
+        <div class="d-flex align-items-center gap-2">
+          <a href="{% url 'subscriptions:platform_dashboard' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i></a>
+          <h2 class="fw-bold fs-3 mb-0">SaaS Plan Tiers & Resource Limits</h2>
+        </div>
+        <p class="text-muted small mb-0 mt-1">Configure plan tiers, resource quotas, and commercial pricing models.</p>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      {% for p in plans %}
+        <div class="col-md-6 col-lg-4">
+          <div class="tc-card p-4 h-100 d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <h4 class="fw-bold mb-0">{{ p.name }}</h4>
+              {% if p.is_popular %}
+                <span class="badge bg-primary text-white small">Popular</span>
+              {% endif %}
+            </div>
+            <p class="text-muted small mb-3">{{ p.description }}</p>
+
+            <div class="mb-3">
+              <span class="fs-3 fw-bold text-primary">${{ p.price_monthly }}</span> <span class="small text-muted">/ month</span>
+              <div class="small text-muted">Yearly: ${{ p.price_yearly }}/year</div>
+            </div>
+
+            <div class="bg-light p-3 rounded-3 mb-3 small">
+              <div class="d-flex justify-content-between mb-1">
+                <span class="text-muted">Max Users:</span>
+                <strong>{% if p.max_users == -1 %}Unlimited{% else %}{{ p.max_users }}{% endif %}</strong>
+              </div>
+              <div class="d-flex justify-content-between mb-1">
+                <span class="text-muted">Max Products:</span>
+                <strong>{% if p.max_products == -1 %}Unlimited{% else %}{{ p.max_products }}{% endif %}</strong>
+              </div>
+              <div class="d-flex justify-content-between mb-1">
+                <span class="text-muted">Max Branches:</span>
+                <strong>{% if p.max_branches == -1 %}Unlimited{% else %}{{ p.max_branches }}{% endif %}</strong>
+              </div>
+              <div class="d-flex justify-content-between">
+                <span class="text-muted">Max Warehouses:</span>
+                <strong>{% if p.max_warehouses == -1 %}Unlimited{% else %}{{ p.max_warehouses }}{% endif %}</strong>
+              </div>
+            </div>
+
+            <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center small">
+              <span class="text-muted">Subscribers:</span>
+              <span class="badge bg-secondary-subtle text-secondary fw-bold fs-6">{{ p.subscribers_count }}</span>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
