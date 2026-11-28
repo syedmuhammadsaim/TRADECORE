@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="tc-section py-4">
+  <div class="container-fluid px-lg-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div>
+        <h2 class="fw-bold fs-3 mb-1"><i class="bi bi-headset text-primary me-2"></i> Support & Help Desk</h2>
+        <p class="text-muted small mb-0">Direct engineering ticket support and SLA management for {{ business.name }}.</p>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{% url 'support:create' %}" class="btn btn-tc-primary btn-sm">
+          <i class="bi bi-plus-lg me-1"></i> Open Support Ticket
+        </a>
+      </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="tc-card p-3 mb-4">
+      <form method="get" class="row g-2 align-items-center">
+        <div class="col-md-4">
+          <select name="status" class="form-select" onchange="this.form.submit()">
+            <option value="">All Ticket Statuses</option>
+            <option value="open" {% if status_filter == 'open' %}selected{% endif %}>Open</option>
+            <option value="in_progress" {% if status_filter == 'in_progress' %}selected{% endif %}>In Progress</option>
+            <option value="resolved" {% if status_filter == 'resolved' %}selected{% endif %}>Resolved</option>
+            <option value="closed" {% if status_filter == 'closed' %}selected{% endif %}>Closed</option>
+          </select>
+        </div>
+      </form>
+    </div>
+
+    <!-- Tickets Table -->
+    <div class="tc-card p-0 overflow-hidden">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light small text-muted text-uppercase">
+            <tr>
+              <th>Ticket #</th>
+              <th>Subject</th>
+              <th>Category</th>
+              <th>Priority</th>
+              <th>Opened By</th>
+              <th>Status</th>
+              <th>Date</th>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for t in tickets %}
+              <tr>
+                <td class="fw-bold font-monospace text-primary">{{ t.ticket_number }}</td>
+                <td>
+                  <a href="{% url 'support:detail' t.id %}" class="fw-semibold text-dark text-decoration-none">
+                    {{ t.subject }}
+                  </a>
+                </td>
+                <td class="small">{{ t.get_category_display }}</td>
+                <td>
+                  <span class="badge {% if t.priority == 'urgent' %}bg-danger{% elif t.priority == 'high' %}bg-warning text-dark{% else %}bg-secondary-subtle text-secondary{% endif %} small text-uppercase">
+                    {{ t.get_priority_display }}
+                  </span>
+                </td>
+                <td class="small text-muted">{{ t.user.get_full_name|default:t.user.email }}</td>
+                <td>
+                  <span class="badge {% if t.status == 'resolved' %}bg-success{% elif t.status == 'in_progress' %}bg-primary{% else %}bg-info text-dark{% endif %} small text-uppercase">
+                    {{ t.get_status_display }}
+                  </span>
+                </td>
+                <td class="small text-muted">{{ t.created_at|date:"M d, Y" }}</td>
+                <td class="text-end">
+                  <a href="{% url 'support:detail' t.id %}" class="btn btn-tc-secondary btn-sm">
+                    View Thread
+                  </a>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="8" class="text-center py-4 text-muted small">No tickets on record. Click 'Open Support Ticket' to submit an inquiry.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
