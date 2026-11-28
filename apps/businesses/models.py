@@ -31,11 +31,11 @@ class Business(TimeStampedModel):
     
     address = models.TextField(blank=True)
     city = models.CharField(max_length=100, blank=True)
-    country = models.CharField(max_length=100, default='United States')
-    currency = models.CharField(max_length=10, default='USD')
-    currency_symbol = models.CharField(max_length=10, default='$')
+    country = models.CharField(max_length=100, default='United States', blank=True)
+    currency = models.CharField(max_length=10, default='USD', blank=True)
+    currency_symbol = models.CharField(max_length=10, default='$', blank=True)
     tax_number = models.CharField(max_length=100, blank=True)
-    timezone = models.CharField(max_length=50, default='UTC')
+    timezone = models.CharField(max_length=50, default='UTC', blank=True)
     
     logo = models.ImageField(upload_to='business_logos/', null=True, blank=True)
     is_active = models.BooleanField(default=True)

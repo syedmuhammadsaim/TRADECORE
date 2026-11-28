@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="tc-section py-4">
+  <div class="container max-w-900">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h2 class="fw-bold fs-3 mb-1">Business Settings</h2>
+        <p class="text-muted small mb-0">{{ business.name }} &bull; Tenant Identifier: {{ business.slug }}</p>
+      </div>
+      <a href="{% url 'businesses:dashboard' %}" class="btn btn-tc-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+      </a>
+    </div>
+
+    <div class="tc-card p-4 p-md-5">
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="row g-4">
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Business Name</label>
+            {{ form.name }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Industry Sector</label>
+            {{ form.business_type }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Email</label>
+            {{ form.email }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Phone</label>
+            {{ form.phone }}
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">HQ Address</label>
+            {{ form.address }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Currency Code</label>
+            {{ form.currency }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Currency Symbol</label>
+            {{ form.currency_symbol }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Default Tax Rate (%)</label>
+            {{ form.default_tax_rate }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Tax Number</label>
+            {{ form.tax_number }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Invoice Prefix</label>
+            {{ form.invoice_prefix }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Fiscal Year Start Month (1-12)</label>
+            {{ form.fiscal_year_start_month }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Timezone</label>
+            {{ form.timezone }}
+          </div>
+          <div class="col-12">
+            <div class="form-check">
+              {{ form.allow_negative_stock }}
+              <label class="form-check-label small fw-semibold" for="{{ form.allow_negative_stock.id_for_label }}">
+                Allow negative inventory sales
+              </label>
+            </div>
+          </div>
+          <div class="col-12 mt-4 pt-3 border-top">
+            <button type="submit" class="btn btn-tc-primary px-4 py-2">
+              <i class="bi bi-check2-circle me-1"></i> Save Configuration
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -2,14 +2,106 @@
 
 {% block content %}
 <section class="tc-section py-5">
-  <div class="container max-w-700">
+  <div class="container max-w-800">
+    <div class="text-center mb-5">
+      <span class="tc-brand-badge mb-2"><i class="bi bi-building-add"></i></span>
+      <h2 class="fw-bold fs-2">Provision Your Business Workspace</h2>
+      <p class="text-muted small">Configure your business settings, currency, and tax parameters.</p>
+    </div>
+
     <div class="tc-card p-4 p-md-5">
-      <div class="text-center mb-4">
-        <span class="tc-brand-badge mb-2"><i class="bi bi-rocket-takeoff-fill"></i></span>
-        <h2 class="fw-bold fs-3">Business Onboarding Setup</h2>
-        <p class="text-muted small">Configure your enterprise profile to begin.</p>
-      </div>
-      <p class="text-muted text-center small">Onboarding wizard configuration.</p>
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        
+        <h5 class="fw-bold mb-3 text-primary border-bottom pb-2">
+          <i class="bi bi-briefcase me-2"></i> 1. Organization Details
+        </h5>
+        <div class="row g-3 mb-4">
+          <div class="col-md-8">
+            <label class="form-label small fw-semibold">Legal Business Name</label>
+            {{ form.name }}
+            {% if form.name.errors %}<div class="text-danger small mt-1">{{ form.name.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Industry Sector</label>
+            {{ form.business_type }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Business Email</label>
+            {{ form.email }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Business Telephone</label>
+            {{ form.phone }}
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Website / Online Store (Optional)</label>
+            {{ form.website }}
+          </div>
+        </div>
+
+        <h5 class="fw-bold mb-3 text-primary border-bottom pb-2">
+          <i class="bi bi-geo-alt me-2"></i> 2. Location & Regional Settings
+        </h5>
+        <div class="row g-3 mb-4">
+          <div class="col-12">
+            <label class="form-label small fw-semibold">HQ Address</label>
+            {{ form.address }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">City</label>
+            {{ form.city }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Country</label>
+            {{ form.country }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Timezone</label>
+            {{ form.timezone }}
+          </div>
+        </div>
+
+        <h5 class="fw-bold mb-3 text-primary border-bottom pb-2">
+          <i class="bi bi-currency-dollar me-2"></i> 3. Currency, Invoicing & Inventory
+        </h5>
+        <div class="row g-3 mb-4">
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Operating Currency</label>
+            {{ form.currency }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Currency Symbol</label>
+            {{ form.currency_symbol }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Default Tax Rate (%)</label>
+            {{ form.default_tax_rate }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Tax Registration / VAT ID</label>
+            {{ form.tax_number }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Invoice Numbering Prefix</label>
+            {{ form.invoice_prefix }}
+          </div>
+          <div class="col-md-12">
+            <div class="form-check mt-2">
+              {{ form.allow_negative_stock }}
+              <label class="form-check-label small fw-semibold" for="{{ form.allow_negative_stock.id_for_label }}">
+                Allow negative inventory balance (Sell products when recorded stock reaches zero)
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-grid mt-4">
+          <button type="submit" class="btn btn-tc-primary py-3 fs-6">
+            Complete Setup & Launch Workspace <i class="bi bi-rocket-takeoff ms-2"></i>
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 </section>
