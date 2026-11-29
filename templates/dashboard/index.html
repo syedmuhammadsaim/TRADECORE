@@ -100,13 +100,18 @@
     <!-- Navigation Bar for Operations -->
     <div class="tc-card p-2 mb-4 bg-body-tertiary">
       <div class="d-flex flex-wrap gap-2">
-        <a href="{% url 'products:list' %}" class="btn btn-sm btn-outline-secondary">Products</a>
-        <a href="{% url 'inventory:overview' %}" class="btn btn-sm btn-outline-secondary">Inventory</a>
-        <a href="{% url 'inventory:adjust' %}" class="btn btn-sm btn-outline-secondary">Stock Adjustment</a>
-        <a href="{% url 'inventory:transfer' %}" class="btn btn-sm btn-outline-secondary">Stock Transfer</a>
-        <a href="{% url 'customers:list' %}" class="btn btn-sm btn-outline-secondary">Customers (CRM)</a>
-        <a href="{% url 'suppliers:list' %}" class="btn btn-sm btn-outline-secondary">Suppliers</a>
-        <a href="{% url 'inventory:movements' %}" class="btn btn-sm btn-outline-secondary">Audit Ledger</a>
+        <a href="{% url 'products:list' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-box-seam me-1"></i> Products</a>
+        <a href="{% url 'inventory:overview' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-archive me-1"></i> Inventory</a>
+        <a href="{% url 'sales:list' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-cart-check me-1"></i> Sales & Invoices</a>
+        <a href="{% url 'purchases:list' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-bag-check me-1"></i> Purchases</a>
+        <a href="{% url 'customers:list' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-people me-1"></i> Customers</a>
+        <a href="{% url 'suppliers:list' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-truck me-1"></i> Suppliers</a>
+        <a href="{% url 'finance:index' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-cash-coin me-1"></i> Finance</a>
+        <a href="{% url 'branches:list' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-building me-1"></i> Branches</a>
+        <a href="{% url 'employees:list' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-person-badge me-1"></i> Team</a>
+        <a href="{% url 'reports:index' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-graph-up me-1"></i> Reports</a>
+        <a href="{% url 'support:list' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-headset me-1"></i> Support</a>
+        <a href="{% url 'audit:list' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-clock-history me-1"></i> Audit Trail</a>
       </div>
     </div>
 

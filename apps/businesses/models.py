@@ -43,8 +43,8 @@ class Business(TimeStampedModel):
     # Financial & operational preferences
     fiscal_year_start_month = models.PositiveSmallIntegerField(default=1)
     allow_negative_stock = models.BooleanField(default=False)
-    default_tax_rate = models.DecimalField(max_digits=5, decimal_places=2, default=0.00)
-    invoice_prefix = models.CharField(max_length=10, default='INV-')
+    default_tax_rate = models.DecimalField(max_digits=5, decimal_places=2, default=0.00, blank=True)
+    invoice_prefix = models.CharField(max_length=10, default='INV-', blank=True)
     next_invoice_number = models.PositiveIntegerField(default=1001)
 
     class Meta:

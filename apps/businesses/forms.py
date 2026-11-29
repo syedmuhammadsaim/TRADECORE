@@ -15,6 +15,11 @@ class BusinessOnboardingForm(forms.ModelForm):
     )
 
     currency = forms.ChoiceField(choices=CURRENCY_CHOICES, widget=forms.Select(attrs={'class': 'form-select'}))
+    currency_symbol = forms.CharField(max_length=10, required=False, initial='$', widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': '$'}))
+    invoice_prefix = forms.CharField(max_length=10, required=False, initial='INV-', widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'INV-'}))
+    default_tax_rate = forms.DecimalField(max_digits=5, decimal_places=2, required=False, initial=0.00, widget=forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}))
+    country = forms.CharField(max_length=100, required=False, initial='United States', widget=forms.TextInput(attrs={'class': 'form-control'}))
+    timezone = forms.CharField(max_length=50, required=False, initial='UTC', widget=forms.TextInput(attrs={'class': 'form-control'}))
 
     class Meta:
         model = Business

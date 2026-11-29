@@ -10,6 +10,16 @@
     </div>
 
     <div class="tc-card p-4 p-md-5">
+      {% if form.errors %}
+        <div class="alert alert-danger mb-4">
+          <i class="bi bi-exclamation-triangle-fill me-2"></i> Please correct the highlighted errors below:
+          <ul class="mb-0 mt-2 small">
+            {% for field, errors in form.errors.items %}
+              <li><strong>{{ field|title }}:</strong> {{ errors|striptags }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
       <form method="post" enctype="multipart/form-data" novalidate>
         {% csrf_token %}
         
