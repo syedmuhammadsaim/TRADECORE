@@ -27,3 +27,8 @@ Thank you for contributing to the TRADECORE enterprise software platform.
 5. **Pair Programming & Collaboration**:
    - For collaborative features, credit all contributors using Git `Co-authored-by:` metadata trailers in the commit message.
    - All pair-engineered code contributions must adhere to clean architecture and peer-review standards before merging into the default branch.
+
+6. **Pull Request & Merge Protocols**:
+   - Provide clear, descriptive pull request titles following conventional commit semantics (`feat:`, `fix:`, `docs:`, `refactor:`).
+   - Ensure all automated checks and linting pass before merging.
+   - Maintain a linear and clean git history on the default production branch.
