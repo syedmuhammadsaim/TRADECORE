@@ -23,3 +23,7 @@ Thank you for contributing to the TRADECORE enterprise software platform.
 4. **Security & Secrets**:
    - Never commit `.env` files, API keys, or production database credentials.
    - Maintain `.gitignore` integrity.
+
+5. **Pair Programming & Collaboration**:
+   - For collaborative features, credit all contributors using Git `Co-authored-by:` metadata trailers in the commit message.
+   - All pair-engineered code contributions must adhere to clean architecture and peer-review standards before merging into the default branch.
