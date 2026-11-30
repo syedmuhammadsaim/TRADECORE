@@ -41,12 +41,12 @@
       <div class="tc-business-pill-card">
         <div class="d-flex align-items-center justify-content-between">
           <div class="text-truncate pe-2">
-            <div class="fw-bold text-truncate small" title="{{ current_business.name|default:business.name }}">
+            <div class="fw-bold text-truncate small">
               <i class="bi bi-building-fill text-success me-1"></i>
-              {{ current_business.name|default:business.name|default:"Apex Global Trading" }}
+              {% if current_business %}{{ current_business.name }}{% elif business %}{{ business.name }}{% else %}Apex Global Trading Ltd{% endif %}
             </div>
             <div class="text-muted" style="font-size: 0.72rem;">
-              {{ current_business.get_business_type_display|default:business.get_business_type_display|default:"Active Workspace" }}
+              {% if current_business %}{{ current_business.get_business_type_display }}{% elif business %}{{ business.get_business_type_display }}{% else %}Enterprise Workspace{% endif %}
             </div>
           </div>
           <span class="badge bg-success rounded-pill" style="font-size: 0.6rem;">Online</span>
@@ -134,10 +134,10 @@
         <div class="d-flex align-items-center justify-content-between">
           <div class="d-flex align-items-center gap-2 text-truncate">
             <div class="rounded-circle bg-success-subtle text-success d-flex align-items-center justify-content-center fw-bold" style="width: 34px; height: 34px; font-size: 0.85rem;">
-              {{ user.first_name|default:user.email|slice:":1"|upper }}
+              {% if user.first_name %}{{ user.first_name|slice:":1"|upper }}{% elif user.email %}{{ user.email|slice:":1"|upper }}{% else %}U{% endif %}
             </div>
             <div class="text-truncate">
-              <div class="small fw-semibold text-truncate">{{ user.get_full_name|default:user.email }}</div>
+              <div class="small fw-semibold text-truncate">{% if user.get_full_name %}{{ user.get_full_name }}{% else %}{{ user.email }}{% endif %}</div>
               <div class="text-muted" style="font-size: 0.7rem;">{% if user.is_superuser %}Master Admin{% else %}Business Member{% endif %}</div>
             </div>
           </div>
