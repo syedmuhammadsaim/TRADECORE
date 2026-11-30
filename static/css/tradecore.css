@@ -442,6 +442,37 @@ body {
   padding: 1.5rem 2rem;
 }
 
+/* Normalize inner containers inside app portal so every page has identical, consistent spacing */
+.tc-app-content .tc-section {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  background-color: transparent !important;
+}
+
+.tc-app-content .container,
+.tc-app-content .container-fluid {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  max-width: 100% !important;
+  width: 100% !important;
+}
+
+.tc-app-content .px-lg-5,
+.tc-app-content .px-lg-4,
+.tc-app-content .px-md-4,
+.tc-app-content .px-4,
+.tc-app-content .px-3 {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+.tc-app-content .py-4,
+.tc-app-content .py-3 {
+  padding-top: 0 !important;
+}
+
 .tc-app-footer {
   padding: 0.85rem 2rem;
   border-top: 1px solid var(--tc-border);
