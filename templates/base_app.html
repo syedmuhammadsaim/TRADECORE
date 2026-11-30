@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   
   <!-- TRADECORE Enterprise CSS -->
-  <link rel="stylesheet" href="{% static 'css/tradecore.css' %}?v=2.4">
+  <link rel="stylesheet" href="{% static 'css/tradecore.css' %}?v=2.5">
   
   {% block extra_css %}{% endblock %}
 </head>
@@ -233,18 +233,6 @@
           {% block extra_js %}{% endblock %}
         </div>
       </main>
-
-      <!-- App Compact Footer (No Public Marketing clutter) -->
-      <footer class="tc-app-footer d-flex flex-wrap justify-content-between align-items-center gap-2">
-        <div>
-          &copy; 2026 <strong>TRADECORE</strong> SaaS Technologies Inc. &bull; <span class="text-success fw-medium">SOC2 Type II Multi-Tenant Isolated</span>
-        </div>
-        <div class="d-flex align-items-center gap-3">
-          <a href="{% url 'support:list' %}" class="text-muted text-decoration-none small"><i class="bi bi-question-circle me-1"></i> Support Helpdesk</a>
-          <span>&bull;</span>
-          <span class="badge bg-secondary-subtle text-secondary">v2.0 Production</span>
-        </div>
-      </footer>
     </div>
   </div>
 
