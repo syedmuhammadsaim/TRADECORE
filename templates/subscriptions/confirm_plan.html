@@ -12,18 +12,18 @@
         <p class="text-muted small">Upgrading {{ business.name }} to {{ plan.name }}</p>
       </div>
 
-      <div class="bg-light p-3 rounded-3 mb-4">
+      <div class="bg-body-tertiary border p-3 rounded-3 mb-4">
         <div class="d-flex justify-content-between align-items-center mb-2">
-          <span class="text-muted small">Target Plan:</span>
-          <span class="fw-bold">{{ plan.name }}</span>
+          <span class="text-secondary small fw-medium">Target Plan:</span>
+          <span class="fw-bold text-body fs-6">{{ plan.name }}</span>
         </div>
         <div class="d-flex justify-content-between align-items-center mb-2">
-          <span class="text-muted small">Monthly Price:</span>
-          <span class="fw-semibold">${{ plan.price_monthly }}/month</span>
+          <span class="text-secondary small fw-medium">Monthly Price:</span>
+          <span class="fw-bold text-body">${{ plan.price_monthly }}/month</span>
         </div>
         <div class="d-flex justify-content-between align-items-center">
-          <span class="text-muted small">Yearly Discount Price:</span>
-          <span class="fw-semibold text-success">${{ plan.price_yearly }}/year</span>
+          <span class="text-secondary small fw-medium">Yearly Discount Price:</span>
+          <span class="fw-bold text-success">${{ plan.price_yearly }}/year</span>
         </div>
       </div>
 

@@ -65,6 +65,26 @@
   --tc-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.6);
 }
 
+/* Ensure no washed out / invisible text in dark mode */
+[data-bs-theme="dark"] .bg-light {
+  background-color: var(--tc-surface-subtle) !important;
+  color: var(--tc-text-main) !important;
+  border: 1px solid var(--tc-border);
+}
+
+[data-bs-theme="dark"] .bg-light .text-muted,
+[data-bs-theme="dark"] .bg-light .text-secondary {
+  color: var(--tc-text-muted) !important;
+}
+
+[data-bs-theme="dark"] .table-light,
+[data-bs-theme="dark"] .table-light th,
+[data-bs-theme="dark"] .table-light td {
+  background-color: var(--tc-surface-subtle) !important;
+  color: var(--tc-text-main) !important;
+  border-color: var(--tc-border) !important;
+}
+
 /* Bootstrap Overrides to guarantee zero blue */
 .bg-primary {
   background-color: var(--tc-accent) !important;
