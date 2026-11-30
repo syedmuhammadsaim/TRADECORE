@@ -35,6 +35,18 @@ class ProductForm(forms.ModelForm):
             self.fields['category'].queryset = Category.objects.for_business(business).filter(is_active=True)
             self.fields['unit'].queryset = Unit.objects.for_business(business)
 
+    def clean_image(self):
+        image = self.cleaned_data.get('image')
+        if image:
+            # File size limit (5MB)
+            if image.size > 5 * 1024 * 1024:
+                raise forms.ValidationError("Product image file size cannot exceed 5MB.")
+            # Extension validation
+            ext = image.name.split('.')[-1].lower()
+            if ext not in ['jpg', 'jpeg', 'png', 'webp']:
+                raise forms.ValidationError("Unsupported image format. Allowed formats: JPG, JPEG, PNG, WEBP.")
+        return image
+
 class CategoryForm(forms.ModelForm):
     class Meta:
         model = Category

@@ -124,6 +124,7 @@
 <script>
 document.addEventListener('DOMContentLoaded', function() {
   const currencySymbol = '{{ current_business.currency_symbol }}';
+  const allowNegative = {{ current_business.allow_negative_stock|yesno:"true,false" }};
   let cart = [];
 
   const searchInput = document.getElementById('pos-search-input');
@@ -177,6 +178,13 @@ document.addEventListener('DOMContentLoaded', function() {
 
   function addToCart(product) {
     const existing = cart.find(i => i.product_id === product.id);
+    const currentQty = existing ? existing.quantity : 0;
+
+    if (!allowNegative && product.stock !== undefined && currentQty + 1 > product.stock) {
+      alert(`Insufficient stock! Only ${product.stock} units available in selected warehouse.`);
+      return;
+    }
+
     if (existing) {
       existing.quantity += 1;
     } else {
@@ -186,6 +194,7 @@ document.addEventListener('DOMContentLoaded', function() {
         unit_price: product.price,
         tax_rate: product.tax_rate,
         quantity: 1,
+        stock: product.stock
       });
     }
     renderCart();
@@ -232,7 +241,12 @@ document.addEventListener('DOMContentLoaded', function() {
 
     cartContainer.querySelectorAll('.btn-qty-inc').forEach(btn => {
       btn.addEventListener('click', () => {
-        cart[btn.dataset.idx].quantity += 1;
+        const item = cart[btn.dataset.idx];
+        if (!allowNegative && item.stock !== undefined && item.quantity + 1 > item.stock) {
+          alert(`Cannot exceed available inventory limit (${item.stock} units).`);
+          return;
+        }
+        item.quantity += 1;
         renderCart();
       });
     });
@@ -288,6 +302,31 @@ document.addEventListener('DOMContentLoaded', function() {
   });
 
   searchInput.addEventListener('input', fetchProducts);
+  
+  // Hardware Barcode Scanner: Auto Add on Enter
+  searchInput.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const code = searchInput.value.trim();
+      if (!code) return;
+
+      const wh = warehouseSelect.value;
+      fetch(`{% url 'sales:pos_search' %}?q=${encodeURIComponent(code)}&warehouse=${encodeURIComponent(wh)}`)
+        .then(res => res.json())
+        .then(data => {
+          if (data.products && data.products.length > 0) {
+            const match = data.products.find(p => p.barcode === code || p.sku.toLowerCase() === code.toLowerCase()) || data.products[0];
+            addToCart(match);
+            searchInput.value = '';
+            fetchProducts();
+          } else {
+            searchInput.classList.add('is-invalid');
+            setTimeout(() => searchInput.classList.remove('is-invalid'), 1200);
+          }
+        });
+    }
+  });
+
   categoryFilter.addEventListener('change', fetchProducts);
   warehouseSelect.addEventListener('change', fetchProducts);
 

@@ -124,12 +124,31 @@ def purchase_create(request):
             purchase.save()
 
             if paid_amount > 0:
+                from apps.finance.models import Account, FinancialTransaction
                 PurchasePayment.objects.create(
                     purchase=purchase,
                     payment_method=payment_method,
                     amount=paid_amount,
                     created_by=request.user
                 )
+
+                # Double-entry ledger integration: Deduct from paying asset account
+                asset_acc = Account.objects.for_business(business).filter(
+                    account_type='asset', is_active=True
+                ).first()
+                if asset_acc:
+                    asset_acc.current_balance -= paid_amount
+                    asset_acc.save(update_fields=['current_balance'])
+
+                    FinancialTransaction.objects.create(
+                        business=business,
+                        reference_number=f"PO-TXN-{purchase.purchase_number}",
+                        transaction_type='expense',
+                        from_account=asset_acc,
+                        amount=paid_amount,
+                        description=f"Procurement Payment for PO #{purchase.purchase_number} to {supplier.company_name}",
+                        created_by=request.user
+                    )
 
             # Update supplier payable balance for any unpaid dues
             unpaid_due = subtotal - paid_amount

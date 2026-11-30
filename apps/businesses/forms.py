@@ -47,6 +47,16 @@ class BusinessOnboardingForm(forms.ModelForm):
             'invoice_prefix': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'INV-'}),
         }
 
+    def clean_logo(self):
+        logo = self.cleaned_data.get('logo')
+        if logo:
+            if logo.size > 2 * 1024 * 1024:
+                raise forms.ValidationError("Company logo cannot exceed 2MB.")
+            ext = logo.name.split('.')[-1].lower()
+            if ext not in ['jpg', 'jpeg', 'png', 'webp', 'svg']:
+                raise forms.ValidationError("Unsupported logo format. Allowed: JPG, PNG, WEBP, SVG.")
+        return logo
+
 class BusinessSettingsForm(forms.ModelForm):
     class Meta:
         model = Business
@@ -75,3 +85,13 @@ class BusinessSettingsForm(forms.ModelForm):
             'invoice_prefix': forms.TextInput(attrs={'class': 'form-control'}),
             'fiscal_year_start_month': forms.NumberInput(attrs={'class': 'form-control', 'min': 1, 'max': 12}),
         }
+
+    def clean_logo(self):
+        logo = self.cleaned_data.get('logo')
+        if logo:
+            if logo.size > 2 * 1024 * 1024:
+                raise forms.ValidationError("Company logo cannot exceed 2MB.")
+            ext = logo.name.split('.')[-1].lower()
+            if ext not in ['jpg', 'jpeg', 'png', 'webp', 'svg']:
+                raise forms.ValidationError("Unsupported logo format. Allowed: JPG, PNG, WEBP, SVG.")
+        return logo

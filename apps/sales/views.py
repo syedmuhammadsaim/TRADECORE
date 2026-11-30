@@ -40,28 +40,34 @@ def pos_product_search(request):
     category_id = request.GET.get('category')
     warehouse_id = request.GET.get('warehouse')
 
-    products = Product.objects.for_business(business).filter(is_active=True)
+    products = Product.objects.for_business(business).filter(is_active=True).select_related('category', 'unit')
     if query:
         products = products.filter(Q(name__icontains=query) | Q(sku__icontains=query) | Q(barcode__icontains=query))
     if category_id:
         products = products.filter(category_id=category_id)
 
-    data = []
-    for p in products[:30]:
-        wh_stock = 0
-        if warehouse_id:
-            stk = Stock.objects.filter(warehouse_id=warehouse_id, product=p).first()
-            if stk:
-                wh_stock = float(stk.quantity)
+    products_list = list(products[:30])
+    
+    # Optimized batch stock query (Eliminates N+1 query loop)
+    stock_map = {}
+    if warehouse_id and products_list:
+        warehouse = Warehouse.objects.for_business(business).filter(id=warehouse_id).first()
+        if warehouse:
+            stocks = Stock.objects.for_business(business).filter(
+                warehouse=warehouse, product__in=products_list
+            )
+            stock_map = {s.product_id: float(s.quantity) for s in stocks}
 
+    data = []
+    for p in products_list:
         data.append({
             'id': str(p.id),
             'name': p.name,
             'sku': p.sku,
-            'barcode': p.barcode,
+            'barcode': p.barcode or '',
             'price': float(p.selling_price),
             'tax_rate': float(p.tax_rate),
-            'stock': wh_stock,
+            'stock': stock_map.get(p.id, 0.0),
             'image': p.image.url if p.image else None,
         })
 
@@ -121,9 +127,9 @@ def pos_checkout(request):
                 product = Product.objects.for_business(business).get(id=product_id)
                 unit_price = Decimal(str(item_data.get('unit_price', product.selling_price)))
 
-                line_subtotal = qty * unit_price
+                line_subtotal = (qty * unit_price).quantize(Decimal('0.01'))
                 tax_rate = product.tax_rate
-                line_tax = (line_subtotal * tax_rate) / Decimal('100.00')
+                line_tax = ((line_subtotal * tax_rate) / Decimal('100.00')).quantize(Decimal('0.01'))
                 line_total = line_subtotal + line_tax
 
                 subtotal += line_subtotal
@@ -165,7 +171,7 @@ def pos_checkout(request):
                     created_by=request.user
                 )
 
-            total_amount = max(Decimal('0.00'), subtotal + tax_total + shipping_amount - discount_amount)
+            total_amount = max(Decimal('0.00'), (subtotal + tax_total + shipping_amount - discount_amount).quantize(Decimal('0.01')))
             sale.subtotal = subtotal
             sale.tax_amount = tax_total
             sale.total_amount = total_amount
@@ -180,12 +186,39 @@ def pos_checkout(request):
 
             sale.save()
 
-            if paid_amount > 0:
+            if paid_amount > Decimal('0.00'):
+                from apps.finance.models import Account, FinancialTransaction
                 SalePayment.objects.create(
                     sale=sale,
                     payment_method=payment_method,
                     amount=paid_amount,
                     reference_number=payload.get('payment_reference', ''),
+                    created_by=request.user
+                )
+
+                # Double-entry ledger integration: Settle into primary asset account
+                asset_acc = Account.objects.for_business(business).filter(
+                    account_type='asset', is_active=True
+                ).first()
+                if not asset_acc:
+                    asset_acc = Account.objects.create(
+                        business=business,
+                        code='1010',
+                        name='Cash On Hand',
+                        account_type='asset',
+                        opening_balance=Decimal('0.00'),
+                        current_balance=Decimal('0.00')
+                    )
+                asset_acc.current_balance += paid_amount
+                asset_acc.save(update_fields=['current_balance'])
+
+                FinancialTransaction.objects.create(
+                    business=business,
+                    reference_number=f"POS-TXN-{sale.invoice_number}",
+                    transaction_type='income',
+                    to_account=asset_acc,
+                    amount=paid_amount,
+                    description=f"POS Sale Settlement #{sale.invoice_number} ({payment_method.upper()})",
                     created_by=request.user
                 )
 
