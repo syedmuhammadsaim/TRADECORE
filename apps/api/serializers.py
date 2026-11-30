@@ -59,9 +59,9 @@ class SaleItemSerializer(serializers.ModelSerializer):
         model = SaleItem
         fields = [
             'id', 'product', 'product_name', 'quantity', 'unit_price',
-            'tax_rate', 'subtotal', 'total'
+            'tax_rate', 'tax_amount', 'discount_amount', 'total_amount'
         ]
-        read_only_fields = ['id', 'subtotal', 'total']
+        read_only_fields = ['id', 'tax_amount', 'total_amount']
 
 
 class SaleSerializer(serializers.ModelSerializer):
@@ -74,6 +74,6 @@ class SaleSerializer(serializers.ModelSerializer):
             'id', 'invoice_number', 'customer', 'customer_name', 'sale_date',
             'subtotal', 'tax_amount', 'discount_amount', 'total_amount',
             'paid_amount', 'due_amount', 'status', 'payment_status',
-            'payment_method', 'items', 'created_at'
+            'items', 'created_at'
         ]
         read_only_fields = ['id', 'invoice_number', 'subtotal', 'tax_amount', 'discount_amount', 'total_amount', 'paid_amount', 'due_amount', 'created_at']
