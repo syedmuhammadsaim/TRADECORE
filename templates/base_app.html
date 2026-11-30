@@ -1,0 +1,255 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ page_title|default:"TRADECORE — Enterprise App" }}</title>
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23059669'><path d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'/></svg>">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Bootstrap 5.3 & Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  
+  <!-- TRADECORE Enterprise CSS -->
+  <link rel="stylesheet" href="{% static 'css/tradecore.css' %}">
+  
+  {% block extra_css %}{% endblock %}
+</head>
+<body class="bg-body-tertiary">
+
+  <div class="tc-app-layout">
+    <!-- Left Sidebar -->
+    <aside class="tc-app-sidebar" id="tcAppSidebar">
+      <!-- Brand Logo Header -->
+      <div class="tc-sidebar-brand">
+        <a class="tc-brand-logo mb-0 text-decoration-none" href="{% url 'businesses:dashboard' %}">
+          <span class="tc-brand-badge"><i class="bi bi-layers-fill"></i></span>
+          <span>TRADE<span class="text-primary">CORE</span></span>
+        </a>
+        <span class="badge bg-success-subtle text-success border border-success-subtle small py-1">v2.0</span>
+      </div>
+
+      <!-- Active Business Context Card -->
+      <div class="tc-business-pill-card">
+        <div class="d-flex align-items-center justify-content-between">
+          <div class="text-truncate pe-2">
+            <div class="fw-bold text-truncate small" title="{{ current_business.name|default:business.name }}">
+              <i class="bi bi-building-fill text-success me-1"></i>
+              {{ current_business.name|default:business.name|default:"Apex Global Trading" }}
+            </div>
+            <div class="text-muted" style="font-size: 0.72rem;">
+              {{ current_business.get_business_type_display|default:business.get_business_type_display|default:"Active Workspace" }}
+            </div>
+          </div>
+          <span class="badge bg-success rounded-pill" style="font-size: 0.6rem;">Online</span>
+        </div>
+      </div>
+
+      <!-- Navigation Menus -->
+      <div class="tc-sidebar-scroll">
+        <!-- Core -->
+        <div class="tc-nav-section-title">Core Operations</div>
+        <a href="{% url 'businesses:dashboard' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'businesses' and request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+          <span class="link-inner"><i class="bi bi-speedometer2"></i> Dashboard</span>
+        </a>
+        <a href="{% url 'sales:pos' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'pos' %}active{% endif %}">
+          <span class="link-inner"><i class="bi bi-upc-scan text-success"></i> Point of Sale</span>
+          <span class="badge bg-success text-white small" style="font-size: 0.65rem;">POS</span>
+        </a>
+
+        <!-- Catalog & Inventory -->
+        <div class="tc-nav-section-title">Inventory & Catalog</div>
+        <a href="{% url 'products:list' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'products' %}active{% endif %}">
+          <span class="link-inner"><i class="bi bi-box-seam"></i> Products Catalog</span>
+        </a>
+        <a href="{% url 'inventory:overview' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'inventory' %}active{% endif %}">
+          <span class="link-inner"><i class="bi bi-archive"></i> Stock & Warehouses</span>
+        </a>
+
+        <!-- Sales & Procurement -->
+        <div class="tc-nav-section-title">Sales & Procurement</div>
+        <a href="{% url 'sales:list' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'sales' and request.resolver_match.url_name != 'pos' %}active{% endif %}">
+          <span class="link-inner"><i class="bi bi-receipt"></i> Sales Invoices</span>
+        </a>
+        <a href="{% url 'purchases:list' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'purchases' %}active{% endif %}">
+          <span class="link-inner"><i class="bi bi-bag-check"></i> Purchases</span>
+        </a>
+        <a href="{% url 'customers:list' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'customers' %}active{% endif %}">
+          <span class="link-inner"><i class="bi bi-people"></i> Customers (CRM)</span>
+        </a>
+        <a href="{% url 'suppliers:list' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'suppliers' %}active{% endif %}">
+          <span class="link-inner"><i class="bi bi-truck"></i> Suppliers</span>
+        </a>
+
+        <!-- Financial & Corporate -->
+        <div class="tc-nav-section-title">Finance & Organization</div>
+        <a href="{% url 'finance:index' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'finance' %}active{% endif %}">
+          <span class="link-inner"><i class="bi bi-cash-coin"></i> Accounts & Ledger</span>
+        </a>
+        <a href="{% url 'branches:list' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'branches' %}active{% endif %}">
+          <span class="link-inner"><i class="bi bi-building"></i> Branch Outlets</span>
+        </a>
+        <a href="{% url 'employees:list' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'employees' %}active{% endif %}">
+          <span class="link-inner"><i class="bi bi-person-badge"></i> Staff & Roles</span>
+        </a>
+        <a href="{% url 'reports:index' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'reports' %}active{% endif %}">
+          <span class="link-inner"><i class="bi bi-graph-up"></i> Reports & P&L</span>
+        </a>
+
+        <!-- System & Support -->
+        <div class="tc-nav-section-title">Support & Administration</div>
+        <a href="{% url 'audit:list' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'audit' %}active{% endif %}">
+          <span class="link-inner"><i class="bi bi-clock-history"></i> Audit Trail</span>
+        </a>
+        <a href="{% url 'support:list' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'support' %}active{% endif %}">
+          <span class="link-inner"><i class="bi bi-life-preserver"></i> Support Desk</span>
+        </a>
+        <a href="{% url 'businesses:settings' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'businesses' and request.resolver_match.url_name == 'settings' %}active{% endif %}">
+          <span class="link-inner"><i class="bi bi-gear"></i> Business Settings</span>
+        </a>
+
+        {% if user.is_platform_admin or user.is_superuser %}
+        <!-- Platform Super Admin -->
+        <div class="tc-nav-section-title text-danger">Platform Super Admin</div>
+        <a href="{% url 'subscriptions:platform_dashboard' %}" class="tc-sidebar-link {% if 'platform' in request.path %}active{% endif %}">
+          <span class="link-inner"><i class="bi bi-shield-lock-fill text-danger"></i> SaaS Command Centre</span>
+        </a>
+        <a href="/admin/" target="_blank" class="tc-sidebar-link">
+          <span class="link-inner"><i class="bi bi-database-gear text-success"></i> Django Master DB</span>
+          <i class="bi bi-box-arrow-up-right small"></i>
+        </a>
+        {% endif %}
+      </div>
+
+      <!-- User Chip in Sidebar Bottom -->
+      <div class="tc-sidebar-footer">
+        <div class="d-flex align-items-center justify-content-between">
+          <div class="d-flex align-items-center gap-2 text-truncate">
+            <div class="rounded-circle bg-success-subtle text-success d-flex align-items-center justify-content-center fw-bold" style="width: 34px; height: 34px; font-size: 0.85rem;">
+              {{ user.first_name|default:user.email|slice:":1"|upper }}
+            </div>
+            <div class="text-truncate">
+              <div class="small fw-semibold text-truncate">{{ user.get_full_name|default:user.email }}</div>
+              <div class="text-muted" style="font-size: 0.7rem;">{% if user.is_superuser %}Master Admin{% else %}Business Member{% endif %}</div>
+            </div>
+          </div>
+          <a href="{% url 'accounts:logout' %}" class="btn btn-sm btn-outline-secondary border-0 p-1" title="Sign Out">
+            <i class="bi bi-box-arrow-right fs-5"></i>
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Sidebar Backdrop for Mobile -->
+    <div class="tc-sidebar-backdrop" id="tcSidebarBackdrop"></div>
+
+    <!-- Main Content Wrapper -->
+    <div class="tc-app-main-wrapper">
+      <!-- Topbar Header -->
+      <header class="tc-app-topbar">
+        <div class="d-flex align-items-center gap-2">
+          <!-- Mobile Sidebar Toggle -->
+          <button id="tcSidebarToggle" class="btn btn-sm btn-outline-secondary border-0 d-lg-none" type="button" aria-label="Toggle navigation">
+            <i class="bi bi-list fs-4"></i>
+          </button>
+          
+          <!-- Breadcrumb / Active Context -->
+          <div class="d-none d-sm-block">
+            <span class="badge bg-secondary-subtle text-secondary me-2"><i class="bi bi-layers me-1"></i> SaaS Workspace</span>
+            <span class="text-muted small">TRADECORE Enterprise OS</span>
+          </div>
+        </div>
+
+        <!-- Right Side Header Controls -->
+        <div class="d-flex align-items-center gap-2">
+          <!-- POS Shortcut -->
+          <a href="{% url 'sales:pos' %}" class="btn btn-sm btn-tc-primary">
+            <i class="bi bi-upc-scan me-1"></i> <span class="d-none d-md-inline">Terminal</span> POS
+          </a>
+
+          <!-- Public Website Link -->
+          <a href="{% url 'public:home' %}" target="_blank" class="btn btn-sm btn-tc-secondary" title="View Public Website">
+            <i class="bi bi-globe me-1"></i> <span class="d-none d-lg-inline">Website</span>
+          </a>
+
+          <!-- Theme Toggle -->
+          <button id="theme-toggle" class="btn btn-sm btn-outline-secondary border-0 px-2 text-secondary" title="Toggle theme" aria-label="Toggle theme">
+            <i id="theme-icon" class="bi bi-moon-stars-fill"></i>
+          </button>
+
+          <!-- Plan Badge -->
+          <a href="{% url 'subscriptions:my_subscription' %}" class="btn btn-sm btn-outline-success">
+            <i class="bi bi-shield-check me-1"></i> Plan
+          </a>
+
+          <!-- User Dropdown Menu -->
+          <div class="dropdown">
+            <button class="btn btn-sm btn-outline-secondary border-0 dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <span class="fw-medium small d-none d-md-inline">{{ user.email|truncatechars:18 }}</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+              <li><h6 class="dropdown-header small">{{ user.email }}</h6></li>
+              <li><a class="dropdown-item" href="{% url 'accounts:profile' %}"><i class="bi bi-person me-2"></i> My Profile</a></li>
+              <li><a class="dropdown-item" href="{% url 'subscriptions:my_subscription' %}"><i class="bi bi-shield-check me-2"></i> Subscription & Limits</a></li>
+              <li><a class="dropdown-item" href="{% url 'businesses:settings' %}"><i class="bi bi-gear me-2"></i> Business Settings</a></li>
+              {% if user.is_platform_admin or user.is_superuser %}
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item text-danger" href="{% url 'subscriptions:platform_dashboard' %}"><i class="bi bi-shield-lock-fill me-2"></i> Platform SaaS Admin</a></li>
+              <li><a class="dropdown-item text-success" href="/admin/" target="_blank"><i class="bi bi-database-gear me-2"></i> Django Master Admin</a></li>
+              {% endif %}
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="{% url 'accounts:logout' %}"><i class="bi bi-box-arrow-right me-2 text-danger"></i> Sign Out</a></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+
+      <!-- Flash Messages -->
+      {% if messages %}
+        <div class="container-fluid px-4 mt-3">
+          {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show tc-card shadow-sm mb-2" role="alert">
+              <i class="bi bi-info-circle-fill me-2"></i> {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <!-- Page Content Canvas -->
+      <main class="tc-app-content">
+        {% block content %}{% endblock %}
+      </main>
+
+      <!-- App Compact Footer (No Public Marketing clutter) -->
+      <footer class="tc-app-footer d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+          &copy; 2026 <strong>TRADECORE</strong> SaaS Technologies Inc. &bull; <span class="text-success fw-medium">SOC2 Type II Multi-Tenant Isolated</span>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+          <a href="{% url 'support:list' %}" class="text-muted text-decoration-none small"><i class="bi bi-question-circle me-1"></i> Support Helpdesk</a>
+          <span>&bull;</span>
+          <span class="badge bg-secondary-subtle text-secondary">v2.0 Production</span>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+  <!-- TRADECORE JS -->
+  <script src="{% static 'js/tradecore.js' %}"></script>
+  
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -46,6 +46,23 @@
       });
     }
 
+    // Mobile Sidebar Toggle
+    const sidebarToggleBtn = document.getElementById('tcSidebarToggle');
+    const appSidebar = document.getElementById('tcAppSidebar');
+    const sidebarBackdrop = document.getElementById('tcSidebarBackdrop');
+
+    const toggleSidebar = () => {
+      if (appSidebar) appSidebar.classList.toggle('show');
+      if (sidebarBackdrop) sidebarBackdrop.classList.toggle('show');
+    };
+
+    if (sidebarToggleBtn) {
+      sidebarToggleBtn.addEventListener('click', toggleSidebar);
+    }
+    if (sidebarBackdrop) {
+      sidebarBackdrop.addEventListener('click', toggleSidebar);
+    }
+
     // Auto-dismiss alerts after 5 seconds
     const alerts = document.querySelectorAll('.alert-dismissible');
     alerts.forEach(alert => {

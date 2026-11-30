@@ -300,3 +300,185 @@ body {
   font-size: 0.9375rem;
   vertical-align: middle;
 }
+
+/* ==========================================================================
+   TRADECORE Enterprise Admin Portal / SaaS App Layout
+   ========================================================================== */
+
+.tc-app-layout {
+  display: flex;
+  min-height: 100vh;
+  background-color: var(--tc-bg);
+  color: var(--tc-text-main);
+  position: relative;
+}
+
+/* Sidebar */
+.tc-app-sidebar {
+  width: 270px;
+  flex-shrink: 0;
+  background-color: var(--tc-surface);
+  border-right: 1px solid var(--tc-border);
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  z-index: 1040;
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.tc-sidebar-brand {
+  height: 64px;
+  padding: 0 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--tc-border);
+}
+
+.tc-business-pill-card {
+  padding: 0.75rem 1rem;
+  background: var(--tc-surface-subtle);
+  border-bottom: 1px solid var(--tc-border);
+}
+
+.tc-sidebar-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.5rem 0.4rem;
+}
+
+.tc-sidebar-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.tc-sidebar-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(100, 116, 139, 0.2);
+  border-radius: 4px;
+}
+
+.tc-nav-section-title {
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--tc-text-muted);
+  padding: 0.85rem 0.85rem 0.3rem 0.85rem;
+}
+
+.tc-sidebar-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.75rem;
+  margin: 2px 4px;
+  border-radius: var(--tc-radius-sm);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--tc-text-muted);
+  text-decoration: none;
+  transition: all 0.15s ease;
+}
+
+.tc-sidebar-link .link-inner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.tc-sidebar-link i {
+  font-size: 1.05rem;
+  color: var(--tc-text-muted);
+  transition: color 0.15s ease;
+}
+
+.tc-sidebar-link:hover {
+  background-color: var(--tc-surface-subtle);
+  color: var(--tc-text-main);
+}
+.tc-sidebar-link:hover i {
+  color: var(--tc-accent);
+}
+
+.tc-sidebar-link.active {
+  background-color: var(--tc-accent-soft);
+  color: var(--tc-accent);
+  font-weight: 600;
+}
+.tc-sidebar-link.active i {
+  color: var(--tc-accent);
+}
+
+.tc-sidebar-footer {
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--tc-border);
+  background-color: var(--tc-surface);
+}
+
+/* Main Content Area */
+.tc-app-main-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 100vh;
+}
+
+.tc-app-topbar {
+  height: 64px;
+  background-color: var(--tc-surface);
+  border-bottom: 1px solid var(--tc-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.5rem;
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+}
+
+.tc-app-content {
+  flex: 1;
+  padding: 1.5rem 2rem;
+}
+
+.tc-app-footer {
+  padding: 0.85rem 2rem;
+  border-top: 1px solid var(--tc-border);
+  background-color: var(--tc-surface);
+  font-size: 0.8125rem;
+  color: var(--tc-text-muted);
+}
+
+/* Mobile backdrop */
+.tc-sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background-color: rgba(15, 23, 42, 0.6);
+  z-index: 1035;
+  backdrop-filter: blur(2px);
+}
+
+@media (max-width: 991.98px) {
+  .tc-app-sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    transform: translateX(-100%);
+  }
+  .tc-app-sidebar.show {
+    transform: translateX(0);
+  }
+  .tc-sidebar-backdrop.show {
+    display: block;
+  }
+  .tc-app-content {
+    padding: 1rem 0.85rem;
+  }
+  .tc-app-topbar {
+    padding: 0 1rem;
+  }
+}
+

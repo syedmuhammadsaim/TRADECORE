@@ -1,30 +1,28 @@
-{% extends 'base.html' %}
+{% extends 'base_app.html' %}
 
 {% block content %}
-<section class="tc-section py-4">
-  <div class="container-fluid px-lg-5">
-    <!-- Top Header -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-      <div>
-        <h2 class="fw-bold fs-3 mb-1">{{ business.name }}</h2>
-        <div class="small text-muted d-flex align-items-center gap-2">
-          <span><i class="bi bi-tag-fill text-primary"></i> {{ business.get_business_type_display }}</span> &bull;
-          <span><i class="bi bi-geo-alt-fill text-danger"></i> {{ business.city|default:"Headquarters" }}, {{ business.country }}</span> &bull;
-          <span><i class="bi bi-coin text-warning"></i> Currency: {{ business.currency }} ({{ business.currency_symbol }})</span>
-        </div>
-      </div>
-      <div class="d-flex gap-2">
-        <a href="{% url 'sales:pos' %}" class="btn btn-tc-primary">
-          <i class="bi bi-upc-scan me-1"></i> Launch POS Terminal
-        </a>
-        <a href="{% url 'products:create' %}" class="btn btn-tc-secondary">
-          <i class="bi bi-plus-lg me-1"></i> Add Product
-        </a>
-        <a href="{% url 'businesses:settings' %}" class="btn btn-tc-secondary">
-          <i class="bi bi-gear me-1"></i> Settings
-        </a>
-      </div>
+<!-- Top Header -->
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h2 class="fw-bold fs-3 mb-1">{{ business.name }}</h2>
+    <div class="small text-muted d-flex align-items-center gap-2">
+      <span><i class="bi bi-tag-fill text-primary"></i> {{ business.get_business_type_display }}</span> &bull;
+      <span><i class="bi bi-geo-alt-fill text-danger"></i> {{ business.city|default:"Headquarters" }}, {{ business.country }}</span> &bull;
+      <span><i class="bi bi-coin text-warning"></i> Currency: {{ business.currency }} ({{ business.currency_symbol }})</span>
     </div>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'sales:pos' %}" class="btn btn-tc-primary">
+      <i class="bi bi-upc-scan me-1"></i> Launch POS Terminal
+    </a>
+    <a href="{% url 'products:create' %}" class="btn btn-tc-secondary">
+      <i class="bi bi-plus-lg me-1"></i> Add Product
+    </a>
+    <a href="{% url 'businesses:settings' %}" class="btn btn-tc-secondary">
+      <i class="bi bi-gear me-1"></i> Settings
+    </a>
+  </div>
+</div>
 
     <!-- Metrics Cards -->
     <div class="row g-3 mb-4">
@@ -94,24 +92,6 @@
             {{ total_suppliers }} procurement vendors
           </div>
         </div>
-      </div>
-    </div>
-
-    <!-- Navigation Bar for Operations -->
-    <div class="tc-card p-2 mb-4 bg-body-tertiary">
-      <div class="d-flex flex-wrap gap-2">
-        <a href="{% url 'products:list' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-box-seam me-1"></i> Products</a>
-        <a href="{% url 'inventory:overview' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-archive me-1"></i> Inventory</a>
-        <a href="{% url 'sales:list' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-cart-check me-1"></i> Sales & Invoices</a>
-        <a href="{% url 'purchases:list' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-bag-check me-1"></i> Purchases</a>
-        <a href="{% url 'customers:list' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-people me-1"></i> Customers</a>
-        <a href="{% url 'suppliers:list' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-truck me-1"></i> Suppliers</a>
-        <a href="{% url 'finance:index' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-cash-coin me-1"></i> Finance</a>
-        <a href="{% url 'branches:list' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-building me-1"></i> Branches</a>
-        <a href="{% url 'employees:list' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-person-badge me-1"></i> Team</a>
-        <a href="{% url 'reports:index' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-graph-up me-1"></i> Reports</a>
-        <a href="{% url 'support:list' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-headset me-1"></i> Support</a>
-        <a href="{% url 'audit:list' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-clock-history me-1"></i> Audit Trail</a>
       </div>
     </div>
 
@@ -198,6 +178,4 @@
         </div>
       </div>
     </div>
-  </div>
-</section>
 {% endblock %}
