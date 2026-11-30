@@ -76,9 +76,50 @@
 
           {% if user.is_authenticated %}
             {% if user.is_platform_admin or user.is_superuser %}
-              <a href="{% url 'subscriptions:platform_dashboard' %}" class="btn btn-sm btn-outline-danger">
-                <i class="bi bi-shield-lock-fill me-1"></i> Platform Admin
-              </a>
+              <div class="dropdown">
+                <button class="btn btn-sm btn-outline-danger dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                  <i class="bi bi-shield-lock-fill me-1"></i> Admin Panel
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                  <li><h6 class="dropdown-header text-uppercase small fw-bold">Platform Management</h6></li>
+                  <li>
+                    <a class="dropdown-item" href="{% url 'subscriptions:platform_dashboard' %}">
+                      <i class="bi bi-speedometer2 text-danger me-2"></i> SaaS Command Centre
+                    </a>
+                  </li>
+                  <li>
+                    <a class="dropdown-item" href="/admin/" target="_blank">
+                      <i class="bi bi-database-gear text-success me-2"></i> Django Master Database Admin <i class="bi bi-box-arrow-up-right small ms-1"></i>
+                    </a>
+                  </li>
+                  <li><hr class="dropdown-divider"></li>
+                  <li>
+                    <a class="dropdown-item" href="{% url 'subscriptions:platform_businesses' %}">
+                      <i class="bi bi-building me-2"></i> Manage Businesses
+                    </a>
+                  </li>
+                  <li>
+                    <a class="dropdown-item" href="{% url 'subscriptions:platform_subscriptions' %}">
+                      <i class="bi bi-credit-card me-2"></i> Subscriptions & Billing
+                    </a>
+                  </li>
+                  <li>
+                    <a class="dropdown-item" href="{% url 'subscriptions:platform_plans' %}">
+                      <i class="bi bi-grid me-2"></i> SaaS Plans & Limits
+                    </a>
+                  </li>
+                  <li>
+                    <a class="dropdown-item" href="{% url 'audit:list' %}">
+                      <i class="bi bi-clock-history me-2"></i> System Audit Logs
+                    </a>
+                  </li>
+                  <li>
+                    <a class="dropdown-item" href="{% url 'support:list' %}">
+                      <i class="bi bi-life-preserver me-2"></i> Support Desk
+                    </a>
+                  </li>
+                </ul>
+              </div>
             {% endif %}
             <a href="{% url 'subscriptions:my_subscription' %}" class="btn btn-sm btn-tc-secondary" title="Subscription & Limits">
               <i class="bi bi-shield-check me-1"></i> Plan
