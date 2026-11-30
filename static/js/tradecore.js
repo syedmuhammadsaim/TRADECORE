@@ -73,5 +73,133 @@
         }
       }, 5000);
     });
+
+    // Seamless In-App Navigation (Zero-Blink Content Loader)
+    const topLoader = document.getElementById('tcTopLoader');
+
+    function startLoader() {
+      if (topLoader) {
+        topLoader.style.opacity = '1';
+        topLoader.style.width = '35%';
+        setTimeout(() => { if (topLoader && topLoader.style.width === '35%') topLoader.style.width = '75%'; }, 80);
+      }
+    }
+
+    function finishLoader() {
+      if (topLoader) {
+        topLoader.style.width = '100%';
+        setTimeout(() => {
+          topLoader.style.opacity = '0';
+          setTimeout(() => { if (topLoader) topLoader.style.width = '0%'; }, 250);
+        }, 100);
+      }
+    }
+
+    function executeDynamicScripts(container) {
+      const scripts = container.querySelectorAll('script');
+      scripts.forEach(oldScript => {
+        const newScript = document.createElement('script');
+        Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
+        newScript.textContent = oldScript.textContent;
+        oldScript.parentNode.replaceChild(newScript, oldScript);
+      });
+    }
+
+    function updateSidebarActive(currentUrl) {
+      try {
+        const path = new URL(currentUrl, window.location.origin).pathname;
+        document.querySelectorAll('.tc-sidebar-link').forEach(link => {
+          const href = link.getAttribute('href');
+          if (!href) return;
+          const linkPath = new URL(href, window.location.origin).pathname;
+          if (linkPath === path || (linkPath !== '/app/' && path.startsWith(linkPath))) {
+            link.classList.add('active');
+          } else {
+            link.classList.remove('active');
+          }
+        });
+      } catch (e) {}
+    }
+
+    function navigateToPage(url, pushState = true) {
+      const mainContent = document.getElementById('tcAppContent');
+      if (!mainContent) {
+        window.location.href = url;
+        return;
+      }
+
+      startLoader();
+      mainContent.style.transition = 'opacity 0.12s ease';
+      mainContent.style.opacity = '0.4';
+
+      fetch(url, {
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+      })
+      .then(res => {
+        if (!res.ok) throw new Error('Fetch failed');
+        return res.text();
+      })
+      .then(html => {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(html, 'text/html');
+        const newContent = doc.getElementById('tcAppContent');
+
+        if (!newContent) {
+          window.location.href = url;
+          return;
+        }
+
+        if (doc.title) {
+          document.title = doc.title;
+        }
+
+        mainContent.innerHTML = newContent.innerHTML;
+        mainContent.style.opacity = '1';
+
+        if (pushState) {
+          window.history.pushState({ spaUrl: url }, doc.title || '', url);
+        }
+
+        updateSidebarActive(url);
+        executeDynamicScripts(mainContent);
+        window.scrollTo({ top: 0, behavior: 'instant' });
+
+        // Close mobile drawer if opened
+        if (appSidebar && appSidebar.classList.contains('show')) {
+          appSidebar.classList.remove('show');
+          if (sidebarBackdrop) sidebarBackdrop.classList.remove('show');
+        }
+
+        finishLoader();
+      })
+      .catch(err => {
+        window.location.href = url;
+      });
+    }
+
+    // Intercept clicks on sidebar links
+    document.addEventListener('click', function (e) {
+      const link = e.target.closest('.tc-sidebar-link');
+      if (!link) return;
+
+      const href = link.getAttribute('href');
+      if (!href || href.startsWith('#') || href.startsWith('javascript:') || link.target === '_blank' || href.includes('logout') || href.includes('/admin/')) {
+        return;
+      }
+
+      if (href.startsWith('/app/')) {
+        e.preventDefault();
+        navigateToPage(href, true);
+      }
+    });
+
+    // Handle browser Back / Forward history
+    window.addEventListener('popstate', function (e) {
+      if (e.state && e.state.spaUrl) {
+        navigateToPage(e.state.spaUrl, false);
+      } else {
+        navigateToPage(window.location.href, false);
+      }
+    });
   });
 })();

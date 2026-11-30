@@ -481,6 +481,20 @@ body {
   color: var(--tc-text-muted);
 }
 
+/* Sleek Top Progress Loader */
+#tcTopLoader {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #10b981, #059669);
+  z-index: 99999;
+  width: 0%;
+  opacity: 0;
+  transition: width 0.2s ease, opacity 0.3s ease;
+  pointer-events: none;
+}
+
 /* Mobile backdrop */
 .tc-sidebar-backdrop {
   display: none;
