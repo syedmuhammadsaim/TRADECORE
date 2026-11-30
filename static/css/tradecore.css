@@ -1,12 +1,25 @@
 /* TRADECORE Enterprise SaaS Design System */
 
 :root {
+  /* Override Bootstrap Primary (Removing Default Blue #0d6efd) */
+  --bs-primary: #059669;
+  --bs-primary-rgb: 5, 150, 105;
+  --bs-primary-text-emphasis: #065f46;
+  --bs-primary-bg-subtle: #d1fae5;
+  --bs-primary-border-subtle: #a7f3d0;
+  --bs-link-color: #059669;
+  --bs-link-color-rgb: 5, 150, 105;
+  --bs-link-hover-color: #047857;
+  --bs-link-hover-color-rgb: 4, 120, 87;
+  --bs-focus-ring-color: rgba(5, 150, 105, 0.25);
+
+  /* TRADECORE Brand Tokens (Refined Emerald & Executive Slate) */
   --tc-primary: #0f172a;
   --tc-primary-light: #1e293b;
-  --tc-accent: #2563eb;
-  --tc-accent-hover: #1d4ed8;
-  --tc-accent-soft: rgba(37, 99, 235, 0.08);
-  --tc-success: #059669;
+  --tc-accent: #059669;
+  --tc-accent-hover: #047857;
+  --tc-accent-soft: rgba(5, 150, 105, 0.10);
+  --tc-success: #10b981;
   --tc-warning: #d97706;
   --tc-danger: #dc2626;
   --tc-bg: #f8fafc;
@@ -25,11 +38,22 @@
 }
 
 [data-bs-theme="dark"] {
+  --bs-primary: #10b981;
+  --bs-primary-rgb: 16, 185, 129;
+  --bs-primary-text-emphasis: #a7f3d0;
+  --bs-primary-bg-subtle: rgba(16, 185, 129, 0.15);
+  --bs-primary-border-subtle: rgba(16, 185, 129, 0.3);
+  --bs-link-color: #34d399;
+  --bs-link-color-rgb: 52, 211, 153;
+  --bs-link-hover-color: #6ee7b7;
+  --bs-link-hover-color-rgb: 110, 231, 183;
+  --bs-focus-ring-color: rgba(16, 185, 129, 0.3);
+
   --tc-primary: #f8fafc;
   --tc-primary-light: #e2e8f0;
-  --tc-accent: #3b82f6;
-  --tc-accent-hover: #60a5fa;
-  --tc-accent-soft: rgba(59, 130, 246, 0.15);
+  --tc-accent: #10b981;
+  --tc-accent-hover: #34d399;
+  --tc-accent-soft: rgba(16, 185, 129, 0.16);
   --tc-bg: #0b0f19;
   --tc-surface: #111827;
   --tc-surface-subtle: #1f2937;
@@ -39,6 +63,44 @@
   --tc-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
   --tc-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
   --tc-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.6);
+}
+
+/* Bootstrap Overrides to guarantee zero blue */
+.bg-primary {
+  background-color: var(--tc-accent) !important;
+}
+.text-primary {
+  color: var(--tc-accent) !important;
+}
+.border-primary {
+  border-color: var(--tc-accent) !important;
+}
+.bg-primary-subtle {
+  background-color: var(--tc-accent-soft) !important;
+  color: var(--tc-accent) !important;
+}
+.btn-primary {
+  background-color: var(--tc-accent) !important;
+  border-color: var(--tc-accent) !important;
+  color: #ffffff !important;
+}
+.btn-primary:hover, .btn-primary:focus, .btn-primary:active {
+  background-color: var(--tc-accent-hover) !important;
+  border-color: var(--tc-accent-hover) !important;
+}
+.badge.bg-primary {
+  background-color: var(--tc-accent) !important;
+  color: #ffffff !important;
+}
+.form-control:focus, .form-select:focus {
+  border-color: var(--tc-accent) !important;
+  box-shadow: 0 0 0 0.25rem var(--bs-focus-ring-color) !important;
+}
+
+/* Announcement Topbar */
+.tc-announcement-bar {
+  background: linear-gradient(90deg, #0f172a 0%, #1e293b 40%, #064e3b 100%);
+  color: #ffffff;
 }
 
 body {
@@ -71,7 +133,7 @@ body {
   text-decoration: none;
 }
 .tc-brand-badge {
-  background: linear-gradient(135deg, var(--tc-accent), #1e40af);
+  background: linear-gradient(135deg, var(--tc-accent), #065f46);
   color: #fff;
   padding: 4px 8px;
   border-radius: var(--tc-radius-sm);
@@ -161,7 +223,7 @@ body {
   font-size: 0.875rem;
   font-weight: 600;
   margin-bottom: 1.5rem;
-  border: 1px solid rgba(37, 99, 235, 0.15);
+  border: 1px solid rgba(5, 150, 105, 0.2);
 }
 
 .tc-hero-title {

@@ -20,7 +20,6 @@ urlpatterns = [
     path('app/reports/', include('apps.reports.urls', namespace='reports')),
     path('app/notifications/', include('apps.notifications.urls', namespace='notifications')),
     path('app/subscriptions/', include('apps.subscriptions.urls', namespace='subscriptions')),
-    path('app/platform/', include('apps.subscriptions.urls')),
     path('app/support/', include('apps.support.urls', namespace='support')),
     path('app/audit/', include('apps.audit.urls', namespace='audit')),
     path('api/v1/', include('apps.api.urls', namespace='api')),
