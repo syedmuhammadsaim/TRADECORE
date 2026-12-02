@@ -1,0 +1,68 @@
+{% extends 'base_app.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="fw-bold fs-3 mb-1"><i class="bi bi-wallet2 text-primary me-2"></i> Payroll & Salary Structures</h2>
+    <p class="text-muted small mb-0">Configure employee compensation and generate monthly payroll runs.</p>
+  </div>
+  <form method="post" class="d-flex gap-2">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="run_payroll">
+    <input type="month" name="month" value="{{ current_month }}" class="form-control form-control-sm" required>
+    <button type="submit" class="btn btn-tc-primary btn-sm text-nowrap">Process Payroll</button>
+  </form>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="tc-card p-4">
+      <h6 class="fw-bold mb-3">Set Employee Salary Structure</h6>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="salary_structure">
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Employee</label>
+          <select name="employee" class="form-select form-select-sm" required>
+            {% for e in employees %}<option value="{{ e.id }}">{{ e.user.get_full_name|default:e.user.email }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="row g-2 mb-2">
+          <div class="col-6"><label class="form-label small fw-semibold">Basic Salary</label><input type="number" name="basic_salary" step="0.01" min="0" value="3000.00" class="form-control form-control-sm" required></div>
+          <div class="col-6"><label class="form-label small fw-semibold">Housing Allowance</label><input type="number" name="housing_allowance" step="0.01" min="0" value="500.00" class="form-control form-control-sm"></div>
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-6"><label class="form-label small fw-semibold">Transport Allowance</label><input type="number" name="transport_allowance" step="0.01" min="0" value="200.00" class="form-control form-control-sm"></div>
+          <div class="col-6"><label class="form-label small fw-semibold">Tax Deduction</label><input type="number" name="tax_deduction" step="0.01" min="0" value="150.00" class="form-control form-control-sm"></div>
+        </div>
+        <button type="submit" class="btn btn-tc-secondary btn-sm w-100">Update Salary Structure</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="tc-card p-0 overflow-hidden">
+      <div class="p-3 border-bottom"><h6 class="fw-bold mb-0">Processed Payroll Runs</h6></div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light small text-muted text-uppercase">
+            <tr><th>Month</th><th>Payslips</th><th class="text-end">Total Gross</th><th class="text-end">Total Net</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            {% for r in runs %}
+              <tr>
+                <td class="fw-bold">{{ r.month }}</td>
+                <td class="small">{{ r.payslips.count }} staff</td>
+                <td class="text-end small">{{ current_business.currency_symbol }}{{ r.total_gross|floatformat:2 }}</td>
+                <td class="text-end fw-bold text-primary">{{ current_business.currency_symbol }}{{ r.total_net|floatformat:2 }}</td>
+                <td><span class="badge bg-success-subtle text-success small">{{ r.get_status_display }}</span></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5" class="text-center py-4 text-muted small">No payroll runs processed yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

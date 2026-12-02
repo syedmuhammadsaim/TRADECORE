@@ -1,0 +1,49 @@
+{% extends 'base_app.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="fw-bold fs-3 mb-1"><i class="bi bi-calendar2-week text-primary me-2"></i> Shift Schedules & Holiday Calendar</h2>
+    <p class="text-muted small mb-0">Define staff shift timings and official company holidays.</p>
+  </div>
+  <a href="{% url 'employees:attendance' %}" class="btn btn-tc-secondary btn-sm">Attendance Board</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="tc-card p-4">
+      <h6 class="fw-bold mb-3">Shift Schedules</h6>
+      <form method="post" class="row g-2 mb-3">
+        {% csrf_token %}
+        <input type="hidden" name="form_type" value="shift">
+        <div class="col-4"><input type="text" name="name" class="form-control form-control-sm" placeholder="Morning Shift" required></div>
+        <div class="col-3"><input type="time" name="start_time" class="form-control form-control-sm" required></div>
+        <div class="col-3"><input type="time" name="end_time" class="form-control form-control-sm" required></div>
+        <div class="col-2"><button type="submit" class="btn btn-tc-primary btn-sm w-100">Add</button></div>
+      </form>
+      <ul class="list-group list-group-flush small">
+        {% for s in shifts %}
+          <li class="list-group-item d-flex justify-content-between px-0"><strong>{{ s.name }}</strong><span>{{ s.start_time }} - {{ s.end_time }}</span></li>
+        {% empty %}<li class="list-group-item text-muted px-0">No shifts configured yet.</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="tc-card p-4">
+      <h6 class="fw-bold mb-3">Holiday Calendar</h6>
+      <form method="post" class="row g-2 mb-3">
+        {% csrf_token %}
+        <input type="hidden" name="form_type" value="holiday">
+        <div class="col-5"><input type="text" name="name" class="form-control form-control-sm" placeholder="Holiday Name" required></div>
+        <div class="col-5"><input type="date" name="date" class="form-control form-control-sm" required></div>
+        <div class="col-2"><button type="submit" class="btn btn-tc-primary btn-sm w-100">Add</button></div>
+      </form>
+      <ul class="list-group list-group-flush small">
+        {% for h in holidays %}
+          <li class="list-group-item d-flex justify-content-between px-0"><strong>{{ h.name }}</strong><span class="text-muted">{{ h.date }}</span></li>
+        {% empty %}<li class="list-group-item text-muted px-0">No holidays added yet.</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

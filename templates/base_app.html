@@ -129,11 +129,17 @@
         <a href="{% url 'branches:list' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'branches' %}active{% endif %}">
           <span class="link-inner"><i class="bi bi-building"></i> Branch Outlets</span>
         </a>
-        <a href="{% url 'employees:list' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'employees' %}active{% endif %}">
+        <a href="{% url 'employees:list' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'employees' and request.resolver_match.url_name == 'list' %}active{% endif %}">
           <span class="link-inner"><i class="bi bi-person-badge"></i> Staff & Roles</span>
         </a>
-        <a href="{% url 'reports:index' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'reports' %}active{% endif %}">
+        <a href="{% url 'employees:attendance' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'attendance' or request.resolver_match.url_name == 'leaves' or request.resolver_match.url_name == 'payroll' %}active{% endif %}">
+          <span class="link-inner"><i class="bi bi-clock"></i> HR, Leaves & Payroll</span>
+        </a>
+        <a href="{% url 'reports:index' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'reports' and request.resolver_match.url_name != 'analytics' %}active{% endif %}">
           <span class="link-inner"><i class="bi bi-graph-up"></i> Reports & P&L</span>
+        </a>
+        <a href="{% url 'reports:analytics' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'analytics' %}active{% endif %}">
+          <span class="link-inner"><i class="bi bi-bar-chart-line"></i> Analytics Hub</span>
         </a>
 
         <!-- System & Support -->
