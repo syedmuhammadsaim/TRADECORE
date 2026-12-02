@@ -63,6 +63,7 @@ class Subscription(TimeStampedModel):
     start_date = models.DateTimeField(default=timezone.now)
     end_date = models.DateTimeField(null=True, blank=True)
     trial_ends_at = models.DateTimeField(null=True, blank=True)
+    grace_period_ends_at = models.DateTimeField(null=True, blank=True)
     auto_renew = models.BooleanField(default=True)
 
     class Meta:
@@ -120,3 +121,51 @@ class SubscriptionInvoice(TimeStampedModel):
 
     def __str__(self):
         return f"{self.invoice_number} - {self.business.name} (${self.amount})"
+
+
+class PaymentGatewayConfig(TimeStampedModel):
+    PROVIDERS = (
+        ('stripe', 'Stripe'),
+        ('paypal', 'PayPal'),
+        ('manual_bank', 'Manual Bank / Wire'),
+    )
+    provider = models.CharField(max_length=30, choices=PROVIDERS, unique=True)
+    is_enabled = models.BooleanField(default=False)
+    is_live_mode = models.BooleanField(default=False)
+    credentials_verified = models.BooleanField(default=False)
+    public_key_hint = models.CharField(max_length=40, blank=True)
+
+    def __str__(self):
+        return f"{self.get_provider_display()} ({'Enabled' if self.is_enabled else 'Disabled'})"
+
+
+class SystemBackupLog(TimeStampedModel):
+    STATUS_CHOICES = (
+        ('completed', 'Completed & Verified'),
+        ('failed', 'Failed'),
+    )
+    backup_file = models.CharField(max_length=255)
+    size_bytes = models.BigIntegerField(default=0)
+    checksum_sha256 = models.CharField(max_length=64, blank=True)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='completed')
+    verified = models.BooleanField(default=False)
+    retention_days = models.PositiveIntegerField(default=30)
+    created_by = models.ForeignKey('accounts.User', on_delete=models.SET_NULL, null=True, blank=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+
+class BackgroundJobLog(TimeStampedModel):
+    STATUS_CHOICES = (
+        ('success', 'Success'),
+        ('failed', 'Failed'),
+    )
+    job_name = models.CharField(max_length=120, db_index=True)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='success', db_index=True)
+    duration_ms = models.PositiveIntegerField(default=0)
+    summary = models.TextField(blank=True)
+    error_message = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ['-created_at']

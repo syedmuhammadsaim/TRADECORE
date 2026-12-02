@@ -1,6 +1,5 @@
 from django.urls import path
-from . import views
-from . import platform_views
+from . import views, platform_views, monitoring_views
 
 app_name = 'subscriptions'
 
@@ -16,4 +15,5 @@ urlpatterns = [
     path('platform/businesses/<uuid:business_id>/toggle-status/', platform_views.platform_toggle_business_status, name='platform_toggle_status'),
     path('platform/subscriptions/', platform_views.platform_subscriptions, name='platform_subscriptions'),
     path('platform/plans/', platform_views.platform_plans, name='platform_plans'),
+    path('platform/health/', monitoring_views.system_health_dashboard, name='platform_health'),
 ]

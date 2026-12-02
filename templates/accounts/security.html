@@ -1,0 +1,91 @@
+{% extends 'base_app.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="fw-bold fs-3 mb-1"><i class="bi bi-shield-lock text-primary me-2"></i> Security & Two-Factor Authentication</h2>
+    <p class="text-muted small mb-0">Protect your account with TOTP 2FA and monitor login activity.</p>
+  </div>
+  <a href="{% url 'accounts:profile' %}" class="btn btn-tc-secondary btn-sm">My Profile</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="tc-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0">Two-Factor Authentication (2FA)</h6>
+        <span class="badge {% if user.is_2fa_enabled %}bg-success{% else %}bg-warning{% endif %}">
+          {% if user.is_2fa_enabled %}Enabled{% else %}Disabled{% endif %}
+        </span>
+      </div>
+
+      {% if not user.is_2fa_enabled %}
+        <p class="small text-muted">Add this secret key into Google Authenticator / Authy, then enter the 6-digit code to activate:</p>
+        <div class="p-2 bg-body-tertiary border rounded mb-3 text-center">
+          <div class="small text-muted">Authenticator Secret Key</div>
+          <code class="fs-6 fw-bold text-primary">{{ user.totp_secret }}</code>
+        </div>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="enable_2fa">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">6-Digit Verification Code</label>
+            <input type="text" name="totp_code" maxlength="6" class="form-control text-center fw-bold" placeholder="000000" required>
+          </div>
+          <button type="submit" class="btn btn-tc-primary w-100">Enable 2FA Protection</button>
+        </form>
+      {% else %}
+        <div class="alert alert-success small mb-3">
+          <i class="bi bi-check-circle-fill me-1"></i> Your account is protected with TOTP Two-Factor Authentication.
+        </div>
+        {% if user.backup_codes %}
+          <div class="mb-3">
+            <div class="small fw-semibold mb-1">Recovery Backup Codes (Store Safely):</div>
+            <div class="p-2 bg-body-tertiary border rounded small">
+              {% for code in user.backup_codes %}<code class="me-2">{{ code }}</code>{% endfor %}
+            </div>
+          </div>
+        {% endif %}
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="disable_2fa">
+          <div class="mb-2">
+            <label class="form-label small fw-semibold">Confirm Password to Disable 2FA</label>
+            <input type="password" name="confirm_password" class="form-control form-control-sm" required>
+          </div>
+          <button type="submit" class="btn btn-outline-danger btn-sm w-100">Disable 2FA</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="tc-card p-0 overflow-hidden">
+      <div class="p-3 border-bottom"><h6 class="fw-bold mb-0">Recent Login History</h6></div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead class="table-light small text-muted text-uppercase">
+            <tr><th>Timestamp</th><th>IP Address</th><th>Status</th><th>Device</th></tr>
+          </thead>
+          <tbody>
+            {% for h in history %}
+              <tr>
+                <td class="small text-muted">{{ h.timestamp|date:"M d, Y H:i" }}</td>
+                <td class="small"><code>{{ h.ip_address|default:"—" }}</code></td>
+                <td>
+                  <span class="badge {% if h.status == 'success' %}bg-success{% else %}bg-danger{% endif %} small">
+                    {{ h.get_status_display }}
+                  </span>
+                </td>
+                <td class="small text-muted">{{ h.user_agent|truncatechars:35 }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4" class="text-center py-4 text-muted small">No login records yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

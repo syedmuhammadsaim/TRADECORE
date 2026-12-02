@@ -8,7 +8,7 @@ from django.utils.encoding import force_bytes, force_str
 from django.core.mail import send_mail
 from django.conf import settings
 
-from .models import User
+from .models import User, LoginHistory
 from .forms import (
     UserRegistrationForm,
     UserLoginForm,
@@ -50,7 +50,13 @@ def login_view(request):
 
             # Check potential lock
             user_candidate = User.objects.filter(email=email).first()
+            client_ip = getattr(request, 'client_ip', None) or request.META.get('REMOTE_ADDR')
+            ua = request.META.get('HTTP_USER_AGENT', '')[:250]
+
             if user_candidate and user_candidate.failed_login_attempts >= 5:
+                LoginHistory.objects.create(
+                    user=user_candidate, email_attempted=email, ip_address=client_ip, user_agent=ua, status='locked'
+                )
                 messages.error(request, 'Account temporarily locked due to excessive failed attempts. Please reset your password.')
                 return render(request, 'accounts/login.html', {'form': form})
 
@@ -61,9 +67,18 @@ def login_view(request):
                     return render(request, 'accounts/login.html', {'form': form})
 
                 user.failed_login_attempts = 0
-                user.last_login_ip = getattr(request, 'client_ip', None)
+                user.last_login_ip = client_ip
                 user.save(update_fields=['failed_login_attempts', 'last_login_ip'])
 
+                if user.is_2fa_enabled and user.totp_secret:
+                    request.session['pending_2fa_user_id'] = str(user.id)
+                    request.session['pending_2fa_remember'] = remember_me
+                    request.session['pending_2fa_next'] = redirect_to
+                    return redirect('accounts:verify_2fa')
+
+                LoginHistory.objects.create(
+                    user=user, email_attempted=email, ip_address=client_ip, user_agent=ua, status='success'
+                )
                 auth_login(request, user)
 
                 if not remember_me:
@@ -77,6 +92,9 @@ def login_view(request):
                 else:
                     return redirect('businesses:onboarding')
             else:
+                LoginHistory.objects.create(
+                    user=user_candidate, email_attempted=email, ip_address=client_ip, user_agent=ua, status='failed'
+                )
                 if user_candidate:
                     user_candidate.failed_login_attempts += 1
                     user_candidate.save(update_fields=['failed_login_attempts'])
