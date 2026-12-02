@@ -1,0 +1,65 @@
+{% extends 'base_app.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="fw-bold fs-3 mb-1"><i class="bi bi-calendar-range text-primary me-2"></i> Fiscal Years & Period Closing</h2>
+    <p class="text-muted small mb-0">Define accounting fiscal years and lock closed periods against unauthorized postings.</p>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="tc-card p-4">
+      <h6 class="fw-bold mb-3">Create Fiscal Year</h6>
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Fiscal Year Name</label>
+          <input type="text" name="name" class="form-control form-control-sm" placeholder="e.g. FY 2026" required>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Start Date</label>
+          <input type="date" name="start_date" class="form-control form-control-sm" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">End Date</label>
+          <input type="date" name="end_date" class="form-control form-control-sm" required>
+        </div>
+        <button type="submit" class="btn btn-tc-primary btn-sm w-100">Create Fiscal Year</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="tc-card p-0 overflow-hidden">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light small text-muted text-uppercase">
+            <tr><th>Fiscal Year</th><th>Start</th><th>End</th><th>Status</th><th class="text-end">Action</th></tr>
+          </thead>
+          <tbody>
+            {% for y in years %}
+              <tr>
+                <td class="fw-bold">{{ y.name }}</td>
+                <td class="small">{{ y.start_date }}</td>
+                <td class="small">{{ y.end_date }}</td>
+                <td><span class="badge {% if y.is_closed %}bg-danger{% else %}bg-success{% endif %} small">{% if y.is_closed %}Closed & Locked{% else %}Open{% endif %}</span></td>
+                <td class="text-end">
+                  {% if not y.is_closed %}
+                    <form method="post" action="{% url 'finance:close_fiscal_year' y.id %}" class="d-inline">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2">Close Period</button>
+                    </form>
+                  {% else %}Locked{% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5" class="text-center py-4 text-muted small">No fiscal years configured yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends 'base_app.html' %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h2 class="fw-bold fs-3 mb-1"><i class="bi bi-book text-primary me-2"></i> General Ledger</h2>
+    <p class="text-muted small mb-0">Complete posted journal lines across all Chart of Accounts.</p>
+  </div>
+  <form method="get" class="d-flex gap-2">
+    <select name="account" class="form-select form-select-sm" onchange="this.form.submit()">
+      <option value="">All Accounts</option>
+      {% for a in accounts %}
+        <option value="{{ a.id }}" {% if selected_account == a.id|stringformat:"s" %}selected{% endif %}>{{ a.code }} - {{ a.name }}</option>
+      {% endfor %}
+    </select>
+  </form>
+</div>
+
+<div class="tc-card p-0 overflow-hidden">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light small text-muted text-uppercase">
+        <tr><th>Date</th><th>Entry #</th><th>Account</th><th>Description</th><th class="text-end">Debit</th><th class="text-end">Credit</th></tr>
+      </thead>
+      <tbody>
+        {% for l in lines %}
+          <tr>
+            <td class="small text-muted">{{ l.journal_entry.entry_date }}</td>
+            <td class="fw-bold">{{ l.journal_entry.entry_number }}</td>
+            <td class="small">{{ l.account.code }} - {{ l.account.name }}</td>
+            <td class="small text-muted">{{ l.description|default:l.journal_entry.description }}</td>
+            <td class="text-end fw-semibold">{% if l.debit > 0 %}{{ current_business.currency_symbol }}{{ l.debit|floatformat:2 }}{% else %}—{% endif %}</td>
+            <td class="text-end fw-semibold">{% if l.credit > 0 %}{{ current_business.currency_symbol }}{{ l.credit|floatformat:2 }}{% else %}—{% endif %}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="text-center py-4 text-muted small">No posted ledger lines yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

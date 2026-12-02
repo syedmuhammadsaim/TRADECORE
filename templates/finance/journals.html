@@ -1,0 +1,130 @@
+{% extends 'base_app.html' %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h2 class="fw-bold fs-3 mb-1"><i class="bi bi-journal-text text-primary me-2"></i> Double-Entry Journal Entries</h2>
+    <p class="text-muted small mb-0">Balanced debit/credit postings with immutable posted ledger entries.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'finance:ledger' %}" class="btn btn-tc-secondary btn-sm">General Ledger</a>
+    <a href="{% url 'finance:trial_balance' %}" class="btn btn-tc-secondary btn-sm">Trial Balance</a>
+    <a href="{% url 'finance:balance_sheet' %}" class="btn btn-tc-secondary btn-sm">Balance Sheet</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="tc-card p-4">
+      <h6 class="fw-bold mb-3">Create Journal Entry</h6>
+      <form method="post" id="journalForm">
+        {% csrf_token %}
+        <div class="row g-2 mb-2">
+          <div class="col-6">
+            <label class="form-label small fw-semibold">Entry Date</label>
+            <input type="date" name="entry_date" value="{{ today }}" class="form-control form-control-sm" required>
+          </div>
+          <div class="col-6">
+            <label class="form-label small fw-semibold">Reference</label>
+            <input type="text" name="reference" class="form-control form-control-sm" placeholder="e.g. ADJ-01">
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Narration / Description</label>
+          <input type="text" name="description" class="form-control form-control-sm" placeholder="Journal description" required>
+        </div>
+
+        <div class="border rounded p-2 mb-3 bg-body-tertiary">
+          <div class="row g-1 small fw-bold text-muted mb-1">
+            <div class="col-5">Account</div>
+            <div class="col-3 text-end">Debit</div>
+            <div class="col-3 text-end">Credit</div>
+            <div class="col-1"></div>
+          </div>
+          <div id="jeLines">
+            {% for i in "12" %}
+              <div class="row g-1 mb-1 je-line align-items-center">
+                <div class="col-5">
+                  <select name="account_id[]" class="form-select form-select-sm" required>
+                    <option value="">-- Account --</option>
+                    {% for a in accounts %}<option value="{{ a.id }}">{{ a.code }} - {{ a.name }}</option>{% endfor %}
+                  </select>
+                </div>
+                <div class="col-3"><input type="number" name="debit[]" step="0.01" min="0" value="0.00" class="form-control form-control-sm text-end je-dr"></div>
+                <div class="col-3"><input type="number" name="credit[]" step="0.01" min="0" value="0.00" class="form-control form-control-sm text-end je-cr"></div>
+                <input type="hidden" name="line_desc[]" value="">
+                <div class="col-1"></div>
+              </div>
+            {% endfor %}
+          </div>
+          <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top small">
+            <button type="button" id="btnAddJeLine" class="btn btn-sm btn-outline-secondary py-0 px-2">+ Line</button>
+            <span id="jeBalanceStatus" class="fw-bold text-muted">Dr: 0.00 | Cr: 0.00</span>
+          </div>
+        </div>
+
+        <div class="d-flex gap-2">
+          <button type="submit" name="action" value="draft" class="btn btn-tc-secondary btn-sm w-50">Save Draft</button>
+          <button type="submit" name="action" value="post" class="btn btn-tc-primary btn-sm w-50">Post to Ledger</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="tc-card p-0 overflow-hidden">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light small text-muted text-uppercase">
+            <tr><th>Entry #</th><th>Date</th><th>Description</th><th class="text-end">Total</th><th>Status</th><th class="text-end">Action</th></tr>
+          </thead>
+          <tbody>
+            {% for e in entries %}
+              <tr>
+                <td class="fw-bold">{{ e.entry_number }}</td>
+                <td class="small text-muted">{{ e.entry_date }}</td>
+                <td class="small">{{ e.description|truncatechars:40 }}</td>
+                <td class="text-end fw-semibold">{{ current_business.currency_symbol }}{{ e.total_debit|floatformat:2 }}</td>
+                <td><span class="badge {% if e.status == 'posted' %}bg-success{% else %}bg-warning{% endif %} small">{{ e.get_status_display }}</span></td>
+                <td class="text-end">
+                  {% if e.status == 'draft' %}
+                    <form method="post" action="{% url 'finance:journal_post' e.id %}" class="d-inline">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-sm btn-tc-primary py-0 px-2">Post</button>
+                    </form>
+                  {% else %}
+                    <span class="small text-muted"><i class="bi bi-lock-fill"></i> Locked</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="6" class="text-center py-4 text-muted small">No journal entries created yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const linesDiv = document.getElementById('jeLines');
+  const statusEl = document.getElementById('jeBalanceStatus');
+  function calc() {
+    let dr = 0, cr = 0;
+    linesDiv.querySelectorAll('.je-dr').forEach(i => dr += parseFloat(i.value || 0));
+    linesDiv.querySelectorAll('.je-cr').forEach(i => cr += parseFloat(i.value || 0));
+    statusEl.textContent = `Dr: ${dr.toFixed(2)} | Cr: ${cr.toFixed(2)}`;
+    statusEl.className = (dr > 0 && Math.abs(dr - cr) < 0.005) ? 'fw-bold text-success' : 'fw-bold text-danger';
+  }
+  linesDiv.addEventListener('input', calc);
+  document.getElementById('btnAddJeLine').addEventListener('click', () => {
+    const first = linesDiv.querySelector('.je-line').cloneNode(true);
+    first.querySelectorAll('input').forEach(inp => inp.value = inp.type === 'number' ? '0.00' : '');
+    first.querySelector('select').selectedIndex = 0;
+    linesDiv.appendChild(first);
+  });
+});
+</script>
+{% endblock %}

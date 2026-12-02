@@ -1,0 +1,54 @@
+{% extends 'base_app.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="fw-bold fs-3 mb-1"><i class="bi bi-bank2 text-primary me-2"></i> Balance Sheet</h2>
+    <p class="text-muted small mb-0">Statement of financial position: Assets = Liabilities + Equity.</p>
+  </div>
+  <button onclick="window.print()" class="btn btn-tc-secondary btn-sm"><i class="bi bi-printer me-1"></i> Print</button>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="tc-card p-4 h-100">
+      <h5 class="fw-bold border-bottom pb-2 mb-3">Assets</h5>
+      {% for a in assets %}
+        <div class="d-flex justify-content-between py-2 border-bottom small">
+          <span>{{ a.code }} - {{ a.name }}</span>
+          <strong>{{ current_business.currency_symbol }}{{ a.current_balance|floatformat:2 }}</strong>
+        </div>
+      {% endfor %}
+      <div class="d-flex justify-content-between pt-3 fs-5 fw-bold text-primary">
+        <span>Total Assets</span>
+        <span>{{ current_business.currency_symbol }}{{ total_assets|floatformat:2 }}</span>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="tc-card p-4 h-100">
+      <h5 class="fw-bold border-bottom pb-2 mb-3">Liabilities & Equity</h5>
+      {% for l in liabilities %}
+        <div class="d-flex justify-content-between py-2 border-bottom small">
+          <span>{{ l.code }} - {{ l.name }} (Liability)</span>
+          <strong>{{ current_business.currency_symbol }}{{ l.current_balance|floatformat:2 }}</strong>
+        </div>
+      {% endfor %}
+      {% for eq in equities %}
+        <div class="d-flex justify-content-between py-2 border-bottom small">
+          <span>{{ eq.code }} - {{ eq.name }} (Equity)</span>
+          <strong>{{ current_business.currency_symbol }}{{ eq.current_balance|floatformat:2 }}</strong>
+        </div>
+      {% endfor %}
+      <div class="d-flex justify-content-between py-2 border-bottom small">
+        <span>Current Period Net Earnings</span>
+        <strong>{{ current_business.currency_symbol }}{{ retained_net|floatformat:2 }}</strong>
+      </div>
+      <div class="d-flex justify-content-between pt-3 fs-5 fw-bold text-primary">
+        <span>Total Liabilities & Equity</span>
+        <span>{{ current_business.currency_symbol }}{{ total_liab_equity|floatformat:2 }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

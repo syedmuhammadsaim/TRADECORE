@@ -1,0 +1,65 @@
+{% extends 'base_app.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="fw-bold fs-3 mb-1"><i class="bi bi-check2-square text-primary me-2"></i> Bank Reconciliation</h2>
+    <p class="text-muted small mb-0">Match bank statement balances against your book account balances.</p>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="tc-card p-4">
+      <h6 class="fw-bold mb-3">Reconcile Bank Account</h6>
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Asset / Bank Account</label>
+          <select name="account" class="form-select form-select-sm" required>
+            {% for a in asset_accounts %}<option value="{{ a.id }}">{{ a.code }} - {{ a.name }} (Book: {{ current_business.currency_symbol }}{{ a.current_balance }})</option>{% endfor %}
+          </select>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Statement Date</label>
+          <input type="date" name="statement_date" value="{{ today }}" class="form-control form-control-sm" required>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Bank Statement Balance</label>
+          <input type="number" name="statement_balance" step="0.01" class="form-control form-control-sm" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Notes</label>
+          <input type="text" name="notes" class="form-control form-control-sm">
+        </div>
+        <button type="submit" class="btn btn-tc-primary btn-sm w-100">Record Reconciliation</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="tc-card p-0 overflow-hidden">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light small text-muted text-uppercase">
+            <tr><th>Date</th><th>Account</th><th class="text-end">Book</th><th class="text-end">Statement</th><th class="text-end">Diff</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            {% for r in reconciliations %}
+              <tr>
+                <td class="small text-muted">{{ r.statement_date }}</td>
+                <td class="fw-semibold">{{ r.account.name }}</td>
+                <td class="text-end small">{{ current_business.currency_symbol }}{{ r.book_balance|floatformat:2 }}</td>
+                <td class="text-end small">{{ current_business.currency_symbol }}{{ r.statement_balance|floatformat:2 }}</td>
+                <td class="text-end fw-bold {% if r.difference != 0 %}text-danger{% else %}text-success{% endif %}">{{ current_business.currency_symbol }}{{ r.difference|floatformat:2 }}</td>
+                <td><span class="badge {% if r.status == 'reconciled' %}bg-success{% else %}bg-warning{% endif %} small">{{ r.get_status_display }}</span></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="6" class="text-center py-4 text-muted small">No reconciliations recorded yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -114,8 +114,17 @@
 
         <!-- Financial & Corporate -->
         <div class="tc-nav-section-title">Finance & Organization</div>
-        <a href="{% url 'finance:index' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'finance' %}active{% endif %}">
+        <a href="{% url 'finance:index' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'finance' and request.resolver_match.url_name == 'index' %}active{% endif %}">
           <span class="link-inner"><i class="bi bi-cash-coin"></i> Accounts & Ledger</span>
+        </a>
+        <a href="{% url 'finance:journals' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'journals' or request.resolver_match.url_name == 'ledger' %}active{% endif %}">
+          <span class="link-inner"><i class="bi bi-journal-text"></i> Journal & GL</span>
+        </a>
+        <a href="{% url 'finance:trial_balance' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'trial_balance' or request.resolver_match.url_name == 'balance_sheet' or request.resolver_match.url_name == 'cash_flow' %}active{% endif %}">
+          <span class="link-inner"><i class="bi bi-bank2"></i> Financial Statements</span>
+        </a>
+        <a href="{% url 'finance:fiscal_years' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'fiscal_years' or request.resolver_match.url_name == 'reconciliation' or request.resolver_match.url_name == 'tax_centers' %}active{% endif %}">
+          <span class="link-inner"><i class="bi bi-calendar-range"></i> Periods, Tax & Recon</span>
         </a>
         <a href="{% url 'branches:list' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'branches' %}active{% endif %}">
           <span class="link-inner"><i class="bi bi-building"></i> Branch Outlets</span>
