@@ -1,0 +1,71 @@
+{% extends 'base_app.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="fw-bold fs-3 mb-1"><i class="bi bi-clipboard-check text-primary me-2"></i> Physical Stock Counting & Reconciliation</h2>
+    <p class="text-muted small mb-0">Audit physical warehouse counts against system quantities and reconcile variances.</p>
+  </div>
+  <a href="{% url 'inventory:overview' %}" class="btn btn-tc-secondary btn-sm">Inventory Overview</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="tc-card p-4">
+      <h6 class="fw-bold mb-3">Record Physical Count</h6>
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Warehouse</label>
+          <select name="warehouse" class="form-select form-select-sm" required>
+            {% for w in warehouses %}<option value="{{ w.id }}">{{ w.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Product</label>
+          <select name="product" class="form-select form-select-sm" required>
+            {% for p in products %}<option value="{{ p.id }}">{{ p.name }} ({{ p.sku }})</option>{% endfor %}
+          </select>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Counted Quantity</label>
+          <input type="number" name="counted_quantity" step="0.01" min="0" class="form-control form-control-sm" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Audit Notes</label>
+          <input type="text" name="notes" class="form-control form-control-sm" placeholder="Cycle count note">
+        </div>
+        <button type="submit" class="btn btn-tc-primary btn-sm w-100">Reconcile Stock</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="tc-card p-0 overflow-hidden">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light small text-muted text-uppercase">
+            <tr><th>Count #</th><th>Warehouse</th><th>Items & Variance</th><th>Reconciled At</th></tr>
+          </thead>
+          <tbody>
+            {% for c in counts %}
+              <tr>
+                <td class="fw-bold">{{ c.count_number }}</td>
+                <td class="small">{{ c.warehouse.name }}</td>
+                <td class="small">
+                  {% for item in c.items.all %}
+                    {{ item.product.name }}: Sys {{ item.system_quantity }} &rarr; Counted {{ item.counted_quantity }}
+                    (<strong class="{% if item.variance < 0 %}text-danger{% elif item.variance > 0 %}text-success{% endif %}">{{ item.variance }}</strong>)
+                  {% endfor %}
+                </td>
+                <td class="small text-muted">{{ c.reconciled_at|date:"M d, H:i" }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4" class="text-center py-4 text-muted small">No stock counts reconciled yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends 'base_app.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="fw-bold fs-3 mb-1"><i class="bi bi-cart-plus text-primary me-2"></i> Automatic Reorder Suggestions</h2>
+    <p class="text-muted small mb-0">Items below minimum stock thresholds with recommended replenishment quantities.</p>
+  </div>
+  <a href="{% url 'purchases:create' %}" class="btn btn-tc-primary btn-sm">Create Purchase Order</a>
+</div>
+
+<div class="tc-card p-0 overflow-hidden">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light small text-muted text-uppercase">
+        <tr>
+          <th>Product</th>
+          <th>Warehouse</th>
+          <th class="text-end">On Hand</th>
+          <th class="text-end">Min Level</th>
+          <th class="text-end">Suggested Order</th>
+          <th class="text-end">Est. Cost</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in suggestions %}
+          <tr>
+            <td class="fw-bold">{{ row.stock.product.name }} <small class="text-muted">({{ row.stock.product.sku }})</small></td>
+            <td class="small">{{ row.stock.warehouse.name }}</td>
+            <td class="text-end text-danger fw-bold">{{ row.stock.quantity|floatformat:2 }}</td>
+            <td class="text-end small">{{ row.stock.min_stock_level|floatformat:2 }}</td>
+            <td class="text-end fw-bold text-primary">{{ row.suggested_qty|floatformat:2 }}</td>
+            <td class="text-end fw-semibold">{{ current_business.currency_symbol }}{{ row.estimated_cost|floatformat:2 }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="text-center py-4 text-muted small">All inventory levels are above minimum reorder thresholds.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

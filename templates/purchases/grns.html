@@ -1,0 +1,61 @@
+{% extends 'base_app.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="fw-bold fs-3 mb-1"><i class="bi bi-box-arrow-in-down text-primary me-2"></i> Goods Received Notes (GRN)</h2>
+    <p class="text-muted small mb-0">Record full or partial deliveries against purchase orders into warehouse stock.</p>
+  </div>
+  <a href="{% url 'purchases:list' %}" class="btn btn-tc-secondary btn-sm">Purchase Orders</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="tc-card p-4">
+      <h6 class="fw-bold mb-3">Record GRN Receiving</h6>
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Purchase Order</label>
+          <select name="purchase" class="form-select form-select-sm" required>
+            {% for p in purchases %}<option value="{{ p.id }}">{{ p.purchase_number }} — {{ p.supplier.company_name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Quantity Received</label>
+          <input type="number" name="quantity_received" step="0.01" min="0.01" class="form-control form-control-sm" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Inspection Notes</label>
+          <input type="text" name="notes" class="form-control form-control-sm" placeholder="Packing slip / condition">
+        </div>
+        <button type="submit" class="btn btn-tc-primary btn-sm w-100">Post GRN & Receive Stock</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="tc-card p-0 overflow-hidden">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light small text-muted text-uppercase">
+            <tr><th>GRN #</th><th>PO #</th><th>Warehouse</th><th>Items Received</th><th>Date</th></tr>
+          </thead>
+          <tbody>
+            {% for g in grns %}
+              <tr>
+                <td class="fw-bold">{{ g.grn_number }}</td>
+                <td class="small">{{ g.purchase.purchase_number }}</td>
+                <td class="small">{{ g.warehouse.name }}</td>
+                <td class="small">{% for it in g.items.all %}{{ it.product.name }}: {{ it.quantity_received }}/{{ it.quantity_ordered }}{% endfor %}</td>
+                <td class="small text-muted">{{ g.received_at|date:"M d, H:i" }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5" class="text-center py-4 text-muted small">No GRNs recorded yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

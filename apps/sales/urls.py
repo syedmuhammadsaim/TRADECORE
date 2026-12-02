@@ -1,5 +1,5 @@
 from django.urls import path
-from . import views, register_views
+from . import views, register_views, order_views
 
 app_name = 'sales'
 
@@ -17,6 +17,12 @@ urlpatterns = [
     path('shifts/<uuid:shift_id>/', register_views.shift_detail, name='shift_detail'),
     path('shifts/<uuid:shift_id>/drawer/', register_views.drawer_movement_create, name='drawer_movement'),
     path('shifts/<uuid:shift_id>/close/', register_views.shift_close, name='shift_close'),
+    path('quotations/', order_views.quotation_list, name='quotations'),
+    path('quotations/<uuid:quotation_id>/convert/', order_views.quotation_convert_to_order, name='quotation_convert'),
+    path('orders/', order_views.sales_order_list, name='orders'),
+    path('orders/<uuid:order_id>/challan/', order_views.sales_order_create_challan, name='order_challan'),
+    path('challans/', order_views.challan_list, name='challans'),
+    path('credit-notes/', order_views.credit_note_list, name='credit_notes'),
     path('<uuid:sale_id>/', views.sale_detail, name='detail'),
     path('<uuid:sale_id>/receipt/', views.sale_thermal_receipt, name='receipt'),
     path('<uuid:sale_id>/return/', views.sale_return_view, name='return'),

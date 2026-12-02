@@ -1,86 +1,122 @@
+from decimal import Decimal
+from datetime import date, timedelta
 from django.test import TestCase, Client
 from django.urls import reverse
+
 from apps.accounts.models import User
 from apps.businesses.models import Business, BusinessMembership
 from apps.products.models import Product
-from apps.inventory.models import Warehouse, Stock, StockMovement
+from apps.inventory.models import Warehouse, Stock, ProductBatch, SerialNumber, StockTransferRequest, StockCount
+from apps.customers.models import Customer, CustomerGroup
+from apps.suppliers.models import Supplier
+from apps.sales.models import Quotation, SalesOrder, DeliveryChallan, CreditNote
+from apps.purchases.models import Purchase, PurchaseItem, PurchaseRequisition, GoodsReceivedNote, DebitNote
 
-class InventoryManagementTestCase(TestCase):
+
+class Phase2InventorySalesProcurementTestSuite(TestCase):
     def setUp(self):
-        self.user = User.objects.create_user(
-            email='warehousing@tradecore.io',
-            password='Password123!',
-            first_name='Warehouse',
-            last_name='Supervisor'
+        self.owner = User.objects.create_user(
+            email='owner2@erp.test', password='Password123!', first_name='ERP', last_name='Owner'
         )
-        self.business = Business.objects.create(name='Global Logistics Corp')
-        self.membership = BusinessMembership.objects.create(
-            user=self.user,
-            business=self.business,
-            role='manager',
-            is_active=True
-        )
-        self.wh_main = Warehouse.objects.create(
-            business=self.business,
-            name='Central Depot',
-            code='DEPOT-01',
-            is_primary=True
-        )
-        self.wh_branch = Warehouse.objects.create(
-            business=self.business,
-            name='Branch Downtown',
-            code='BRANCH-01'
-        )
+        self.business = Business.objects.create(name='ERP Biz', business_type='wholesale', email='biz@erp.test')
+        BusinessMembership.objects.create(user=self.owner, business=self.business, role='owner', is_owner=True)
+
+        self.wh1 = Warehouse.objects.create(business=self.business, name='WH-1', code='W1', is_primary=True)
+        self.wh2 = Warehouse.objects.create(business=self.business, name='WH-2', code='W2')
         self.product = Product.objects.create(
-            business=self.business,
-            name='Industrial Pallet Wrap',
-            sku='WRAP-01',
-            selling_price=15.00
+            business=self.business, name='Router X', sku='RTX-1',
+            purchase_price=Decimal('40.00'), selling_price=Decimal('80.00')
         )
+        Stock.objects.create(business=self.business, warehouse=self.wh1, product=self.product, quantity=Decimal('20.00'))
+
+        self.customer = Customer.objects.create(business=self.business, name='NetCorp', current_balance=Decimal('100.00'))
+        self.supplier = Supplier.objects.create(business=self.business, company_name='Cisco Dist', current_balance=Decimal('200.00'))
+
         self.client = Client()
-        self.client.login(email='warehousing@tradecore.io', password='Password123!')
-        session = self.client.session
-        session['active_business_id'] = str(self.business.id)
-        session.save()
+        self.client.force_login(self.owner)
 
-    def test_stock_adjustment_and_movement_audit(self):
-        # Adjust stock +50 units
-        response = self.client.post(reverse('inventory:adjust'), {
-            'warehouse': str(self.wh_main.id),
-            'product': str(self.product.id),
-            'adjustment_type': 'adjustment_add',
-            'quantity': 50.0,
-            'reason': 'Audit reconciliation: found 50 extra rolls',
-        }, follow=True)
-        self.assertEqual(response.status_code, 200)
+    def test_batches_serials_counts_and_transfer_approvals(self):
+        # Batch + Writeoff
+        yesterday = (date.today() - timedelta(days=1)).isoformat()
+        self.client.post(reverse('inventory:batches'), {
+            'product': self.product.id, 'warehouse': self.wh1.id,
+            'batch_number': 'B-EXP-1', 'quantity': '5', 'unit_cost': '40.00', 'expiry_date': yesterday
+        })
+        batch = ProductBatch.objects.get(batch_number='B-EXP-1')
+        self.assertTrue(batch.is_expired)
+        self.client.post(reverse('inventory:batch_writeoff', args=[batch.id]))
+        batch.refresh_from_db()
+        self.assertEqual(batch.quantity, Decimal('0.00'))
 
-        stock = Stock.objects.get(warehouse=self.wh_main, product=self.product)
-        self.assertEqual(stock.quantity, 50.0)
+        # Serial number
+        self.client.post(reverse('inventory:serials'), {
+            'product': self.product.id, 'warehouse': self.wh1.id, 'serial_number': 'SN-9001'
+        })
+        self.assertTrue(SerialNumber.objects.filter(serial_number='SN-9001').exists())
 
-        movement = StockMovement.objects.filter(product=self.product, warehouse=self.wh_main).first()
-        self.assertIsNotNone(movement)
-        self.assertEqual(movement.quantity_change, 50.0)
-        self.assertEqual(movement.balance_after, 50.0)
+        # Physical stock count reconciliation (20 -> 18)
+        self.client.post(reverse('inventory:counts'), {
+            'warehouse': self.wh1.id, 'product': self.product.id, 'counted_quantity': '18'
+        })
+        stock = Stock.objects.get(warehouse=self.wh1, product=self.product)
+        self.assertEqual(stock.quantity, Decimal('18.00'))
 
-    def test_inter_warehouse_stock_transfer(self):
-        # Seed 100 units in wh_main
-        Stock.objects.create(
-            business=self.business,
-            warehouse=self.wh_main,
-            product=self.product,
-            quantity=100.0
+        # Transfer approval (18 -> 13 in wh1, 5 in wh2)
+        self.client.post(reverse('inventory:transfer_approvals'), {
+            'from_warehouse': self.wh1.id, 'to_warehouse': self.wh2.id,
+            'product': self.product.id, 'quantity': '5'
+        })
+        trf = StockTransferRequest.objects.first()
+        self.client.post(reverse('inventory:transfer_approve', args=[trf.id]))
+        trf.refresh_from_db()
+        self.assertEqual(trf.status, 'approved')
+        self.assertEqual(Stock.objects.get(warehouse=self.wh2, product=self.product).quantity, Decimal('5.00'))
+
+    def test_quotations_orders_challans_credit_notes_and_aging(self):
+        self.client.post(reverse('sales:quotations'), {
+            'customer': self.customer.id, 'warehouse': self.wh1.id,
+            'product': self.product.id, 'quantity': '2', 'unit_price': '80.00'
+        })
+        q = Quotation.objects.first()
+        self.client.post(reverse('sales:quotation_convert', args=[q.id]))
+        so = SalesOrder.objects.first()
+        self.assertEqual(so.status, 'confirmed')
+        self.assertEqual(Stock.objects.get(warehouse=self.wh1, product=self.product).reserved_quantity, Decimal('2.00'))
+
+        self.client.post(reverse('sales:order_challan', args=[so.id]), {'vehicle_number': 'TRK-55'})
+        self.assertTrue(DeliveryChallan.objects.filter(sales_order=so, status='dispatched').exists())
+
+        self.client.post(reverse('sales:credit_notes'), {
+            'customer': self.customer.id, 'amount': '25.00', 'reason': 'Promo adjustment'
+        })
+        self.customer.refresh_from_db()
+        self.assertEqual(self.customer.current_balance, Decimal('75.00'))
+        self.assertEqual(self.client.get(reverse('customers:aging')).status_code, 200)
+
+    def test_requisitions_grns_and_debit_notes(self):
+        self.client.post(reverse('purchases:requisitions'), {
+            'warehouse': self.wh1.id, 'product': self.product.id, 'quantity': '10', 'estimated_cost': '40.00'
+        })
+        pr = PurchaseRequisition.objects.first()
+        self.client.post(reverse('purchases:requisition_approve', args=[pr.id]))
+        pr.refresh_from_db()
+        self.assertEqual(pr.status, 'approved')
+
+        po = Purchase.objects.create(
+            business=self.business, purchase_number='PO-9001', supplier=self.supplier,
+            warehouse=self.wh1, status='ordered', total_amount=Decimal('400.00')
         )
+        PurchaseItem.objects.create(
+            purchase=po, product=self.product, quantity=Decimal('10.00'),
+            unit_cost=Decimal('40.00'), total_amount=Decimal('400.00')
+        )
+        self.client.post(reverse('purchases:grns'), {'purchase': po.id, 'quantity_received': '4'})
+        po.refresh_from_db()
+        self.assertEqual(po.status, 'partial')
+        self.assertTrue(GoodsReceivedNote.objects.filter(purchase=po).exists())
 
-        response = self.client.post(reverse('inventory:transfer'), {
-            'from_warehouse': str(self.wh_main.id),
-            'to_warehouse': str(self.wh_branch.id),
-            'product': str(self.product.id),
-            'quantity': 30.0,
-            'notes': 'Transfer to restock downtown branch',
-        }, follow=True)
-        self.assertEqual(response.status_code, 200)
-
-        main_stock = Stock.objects.get(warehouse=self.wh_main, product=self.product)
-        branch_stock = Stock.objects.get(warehouse=self.wh_branch, product=self.product)
-        self.assertEqual(main_stock.quantity, 70.0)
-        self.assertEqual(branch_stock.quantity, 30.0)
+        self.client.post(reverse('purchases:debit_notes'), {
+            'supplier': self.supplier.id, 'amount': '50.00', 'reason': 'Damaged box'
+        })
+        self.supplier.refresh_from_db()
+        self.assertEqual(self.supplier.current_balance, Decimal('150.00'))

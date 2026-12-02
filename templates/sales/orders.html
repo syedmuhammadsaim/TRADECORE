@@ -1,0 +1,45 @@
+{% extends 'base_app.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="fw-bold fs-3 mb-1"><i class="bi bi-cart-check text-primary me-2"></i> Sales Orders</h2>
+    <p class="text-muted small mb-0">Confirmed customer orders with reserved stock ready for delivery challan dispatch.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'sales:quotations' %}" class="btn btn-tc-secondary btn-sm">Quotations</a>
+    <a href="{% url 'sales:challans' %}" class="btn btn-tc-secondary btn-sm">Delivery Challans</a>
+  </div>
+</div>
+
+<div class="tc-card p-0 overflow-hidden">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light small text-muted text-uppercase">
+        <tr><th>Order #</th><th>Customer</th><th>Warehouse</th><th>Status</th><th class="text-end">Total</th><th class="text-end">Action</th></tr>
+      </thead>
+      <tbody>
+        {% for o in orders %}
+          <tr>
+            <td class="fw-bold">{{ o.order_number }}</td>
+            <td>{{ o.customer.name }}</td>
+            <td class="small">{{ o.warehouse.name }}</td>
+            <td><span class="badge bg-success-subtle text-success small">{{ o.get_status_display }}</span></td>
+            <td class="text-end fw-bold">{{ current_business.currency_symbol }}{{ o.total_amount|floatformat:2 }}</td>
+            <td class="text-end">
+              {% if o.status == 'confirmed' %}
+                <form method="post" action="{% url 'sales:order_challan' o.id %}" class="d-inline">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-tc-primary py-0 px-2">Dispatch Challan</button>
+                </form>
+              {% else %}Dispatched{% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="text-center py-4 text-muted small">No sales orders yet. Convert a quotation to create one.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

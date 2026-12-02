@@ -1,0 +1,35 @@
+{% extends 'base_app.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="fw-bold fs-3 mb-1"><i class="bi bi-truck text-primary me-2"></i> Delivery Challans</h2>
+    <p class="text-muted small mb-0">Dispatch slips and logistics tracking for customer orders.</p>
+  </div>
+  <a href="{% url 'sales:orders' %}" class="btn btn-tc-secondary btn-sm">Sales Orders</a>
+</div>
+
+<div class="tc-card p-0 overflow-hidden">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light small text-muted text-uppercase">
+        <tr><th>Challan #</th><th>Order</th><th>Customer</th><th>Warehouse</th><th>Status</th><th>Dispatched</th></tr>
+      </thead>
+      <tbody>
+        {% for c in challans %}
+          <tr>
+            <td class="fw-bold">{{ c.challan_number }}</td>
+            <td class="small">{{ c.sales_order.order_number|default:"Direct" }}</td>
+            <td>{{ c.customer.name }}</td>
+            <td class="small">{{ c.warehouse.name }}</td>
+            <td><span class="badge bg-success-subtle text-success small">{{ c.get_status_display }}</span></td>
+            <td class="small text-muted">{{ c.dispatched_at|date:"M d, H:i" }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="text-center py-4 text-muted small">No delivery challans generated yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -72,23 +72,41 @@
         <a href="{% url 'products:list' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'products' %}active{% endif %}">
           <span class="link-inner"><i class="bi bi-box-seam"></i> Products Catalog</span>
         </a>
-        <a href="{% url 'inventory:overview' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'inventory' %}active{% endif %}">
+        <a href="{% url 'inventory:overview' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'inventory' and request.resolver_match.url_name != 'batches' and request.resolver_match.url_name != 'counts' and request.resolver_match.url_name != 'reorders' %}active{% endif %}">
           <span class="link-inner"><i class="bi bi-archive"></i> Stock & Warehouses</span>
+        </a>
+        <a href="{% url 'inventory:batches' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'batches' %}active{% endif %}">
+          <span class="link-inner"><i class="bi bi-upc"></i> Batches & Expiry</span>
+        </a>
+        <a href="{% url 'inventory:counts' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'counts' %}active{% endif %}">
+          <span class="link-inner"><i class="bi bi-clipboard-check"></i> Stock Counts</span>
+        </a>
+        <a href="{% url 'inventory:reorders' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'reorders' %}active{% endif %}">
+          <span class="link-inner"><i class="bi bi-cart-plus"></i> Reorder Alerts</span>
         </a>
 
         <!-- Sales & Procurement -->
         <div class="tc-nav-section-title">Sales & Procurement</div>
-        <a href="{% url 'sales:list' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'sales' and request.resolver_match.url_name != 'pos' and request.resolver_match.url_name != 'registers' and request.resolver_match.url_name != 'shift_detail' %}active{% endif %}">
+        <a href="{% url 'sales:list' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'sales' and request.resolver_match.url_name == 'list' %}active{% endif %}">
           <span class="link-inner"><i class="bi bi-receipt"></i> Sales Invoices</span>
+        </a>
+        <a href="{% url 'sales:quotations' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'quotations' or request.resolver_match.url_name == 'orders' or request.resolver_match.url_name == 'challans' %}active{% endif %}">
+          <span class="link-inner"><i class="bi bi-file-earmark-text"></i> Quotations & Orders</span>
         </a>
         <a href="{% url 'sales:registers' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'registers' or request.resolver_match.url_name == 'shift_detail' %}active{% endif %}">
           <span class="link-inner"><i class="bi bi-cash-register"></i> Cash Registers</span>
         </a>
-        <a href="{% url 'purchases:list' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'purchases' %}active{% endif %}">
+        <a href="{% url 'purchases:list' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'purchases' and request.resolver_match.url_name == 'list' %}active{% endif %}">
           <span class="link-inner"><i class="bi bi-bag-check"></i> Purchases</span>
         </a>
-        <a href="{% url 'customers:list' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'customers' %}active{% endif %}">
+        <a href="{% url 'purchases:grns' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'grns' or request.resolver_match.url_name == 'requisitions' %}active{% endif %}">
+          <span class="link-inner"><i class="bi bi-box-arrow-in-down"></i> GRN & Requisitions</span>
+        </a>
+        <a href="{% url 'customers:list' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'customers' and request.resolver_match.url_name != 'aging' %}active{% endif %}">
           <span class="link-inner"><i class="bi bi-people"></i> Customers (CRM)</span>
+        </a>
+        <a href="{% url 'customers:aging' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'aging' %}active{% endif %}">
+          <span class="link-inner"><i class="bi bi-hourglass-split"></i> Receivable Aging</span>
         </a>
         <a href="{% url 'suppliers:list' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'suppliers' %}active{% endif %}">
           <span class="link-inner"><i class="bi bi-truck"></i> Suppliers</span>

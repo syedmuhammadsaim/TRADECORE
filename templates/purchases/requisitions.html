@@ -1,0 +1,76 @@
+{% extends 'base_app.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="fw-bold fs-3 mb-1"><i class="bi bi-file-earmark-plus text-primary me-2"></i> Purchase Requisitions</h2>
+    <p class="text-muted small mb-0">Internal procurement requests with manager approval workflow.</p>
+  </div>
+  <a href="{% url 'purchases:list' %}" class="btn btn-tc-secondary btn-sm">Purchase Orders</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="tc-card p-4">
+      <h6 class="fw-bold mb-3">New Requisition</h6>
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Warehouse</label>
+          <select name="warehouse" class="form-select form-select-sm" required>
+            {% for w in warehouses %}<option value="{{ w.id }}">{{ w.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Product</label>
+          <select name="product" class="form-select form-select-sm" required>
+            {% for p in products %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="row g-2 mb-2">
+          <div class="col-6">
+            <label class="form-label small fw-semibold">Quantity</label>
+            <input type="number" name="quantity" step="0.01" min="1" value="10" class="form-control form-control-sm" required>
+          </div>
+          <div class="col-6">
+            <label class="form-label small fw-semibold">Est. Cost</label>
+            <input type="number" name="estimated_cost" step="0.01" min="0" value="0.00" class="form-control form-control-sm">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-tc-primary btn-sm w-100 mt-2">Submit Requisition</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="tc-card p-0 overflow-hidden">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light small text-muted text-uppercase">
+            <tr><th>Req #</th><th>Warehouse</th><th>Items</th><th>Status</th><th class="text-end">Action</th></tr>
+          </thead>
+          <tbody>
+            {% for r in requisitions %}
+              <tr>
+                <td class="fw-bold">{{ r.requisition_number }}</td>
+                <td class="small">{{ r.warehouse.name }}</td>
+                <td class="small">{% for it in r.items.all %}{{ it.product.name }} (x{{ it.quantity }}){% endfor %}</td>
+                <td><span class="badge {% if r.status == 'approved' %}bg-success{% else %}bg-warning{% endif %} small">{{ r.get_status_display }}</span></td>
+                <td class="text-end">
+                  {% if r.status == 'pending' %}
+                    <form method="post" action="{% url 'purchases:requisition_approve' r.id %}" class="d-inline">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-sm btn-success py-0 px-2">Approve</button>
+                    </form>
+                  {% else %}Approved{% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5" class="text-center py-4 text-muted small">No purchase requisitions submitted yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

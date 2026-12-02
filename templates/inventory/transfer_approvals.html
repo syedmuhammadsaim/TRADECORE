@@ -1,0 +1,77 @@
+{% extends 'base_app.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="fw-bold fs-3 mb-1"><i class="bi bi-arrow-left-right text-primary me-2"></i> Stock Transfer Approvals</h2>
+    <p class="text-muted small mb-0">Request and approve inter-warehouse stock movements with audit trail.</p>
+  </div>
+  <a href="{% url 'inventory:overview' %}" class="btn btn-tc-secondary btn-sm">Inventory Overview</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="tc-card p-4">
+      <h6 class="fw-bold mb-3">New Transfer Request</h6>
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">From Warehouse</label>
+          <select name="from_warehouse" class="form-select form-select-sm" required>
+            {% for w in warehouses %}<option value="{{ w.id }}">{{ w.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">To Warehouse</label>
+          <select name="to_warehouse" class="form-select form-select-sm" required>
+            {% for w in warehouses %}<option value="{{ w.id }}">{{ w.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Product</label>
+          <select name="product" class="form-select form-select-sm" required>
+            {% for p in products %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Quantity</label>
+          <input type="number" name="quantity" step="0.01" min="0.01" class="form-control form-control-sm" required>
+        </div>
+        <button type="submit" class="btn btn-tc-primary btn-sm w-100">Submit Transfer Request</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="tc-card p-0 overflow-hidden">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light small text-muted text-uppercase">
+            <tr><th>Transfer #</th><th>Route</th><th>Product</th><th class="text-end">Qty</th><th>Status</th><th class="text-end">Action</th></tr>
+          </thead>
+          <tbody>
+            {% for t in transfers %}
+              <tr>
+                <td class="fw-bold">{{ t.transfer_number }}</td>
+                <td class="small">{{ t.from_warehouse.name }} &rarr; {{ t.to_warehouse.name }}</td>
+                <td>{{ t.product.name }}</td>
+                <td class="text-end fw-semibold">{{ t.quantity|floatformat:2 }}</td>
+                <td><span class="badge {% if t.status == 'approved' %}bg-success{% else %}bg-warning{% endif %} small">{{ t.get_status_display }}</span></td>
+                <td class="text-end">
+                  {% if t.status == 'pending' %}
+                    <form method="post" action="{% url 'inventory:transfer_approve' t.id %}" class="d-inline">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-sm btn-success py-0 px-2">Approve</button>
+                    </form>
+                  {% else %}—{% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="6" class="text-center py-4 text-muted small">No transfer requests found.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

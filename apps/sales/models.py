@@ -232,3 +232,111 @@ class SaleReturnItem(models.Model):
 
     def __str__(self):
         return f"{self.sale_return.return_number} | {self.product.name} x {self.quantity}"
+
+
+class Quotation(TenantAwareModel):
+    STATUS_CHOICES = (
+        ('draft', 'Draft'),
+        ('sent', 'Sent to Customer'),
+        ('accepted', 'Accepted'),
+        ('converted', 'Converted to Order'),
+        ('expired', 'Expired'),
+    )
+
+    quotation_number = models.CharField(max_length=80, db_index=True)
+    customer = models.ForeignKey('customers.Customer', on_delete=models.PROTECT, related_name='quotations')
+    warehouse = models.ForeignKey('inventory.Warehouse', on_delete=models.PROTECT)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='draft', db_index=True)
+    valid_until = models.DateField(null=True, blank=True)
+    subtotal = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal('0.00'))
+    tax_amount = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal('0.00'))
+    discount_amount = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal('0.00'))
+    total_amount = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal('0.00'))
+    notes = models.TextField(blank=True)
+    created_by = models.ForeignKey('accounts.User', on_delete=models.SET_NULL, null=True, blank=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        unique_together = ('business', 'quotation_number')
+
+
+class QuotationItem(models.Model):
+    quotation = models.ForeignKey(Quotation, on_delete=models.CASCADE, related_name='items')
+    product = models.ForeignKey('products.Product', on_delete=models.PROTECT)
+    quantity = models.DecimalField(max_digits=10, decimal_places=2)
+    unit_price = models.DecimalField(max_digits=12, decimal_places=2)
+    total_amount = models.DecimalField(max_digits=14, decimal_places=2)
+
+
+class SalesOrder(TenantAwareModel):
+    STATUS_CHOICES = (
+        ('pending', 'Pending Confirmation'),
+        ('confirmed', 'Confirmed (Stock Reserved)'),
+        ('dispatched', 'Dispatched'),
+        ('completed', 'Completed / Invoiced'),
+        ('cancelled', 'Cancelled'),
+    )
+
+    order_number = models.CharField(max_length=80, db_index=True)
+    quotation = models.ForeignKey(Quotation, on_delete=models.SET_NULL, null=True, blank=True)
+    customer = models.ForeignKey('customers.Customer', on_delete=models.PROTECT, related_name='sales_orders')
+    warehouse = models.ForeignKey('inventory.Warehouse', on_delete=models.PROTECT)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending', db_index=True)
+    total_amount = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal('0.00'))
+    notes = models.TextField(blank=True)
+    created_by = models.ForeignKey('accounts.User', on_delete=models.SET_NULL, null=True, blank=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        unique_together = ('business', 'order_number')
+
+
+class SalesOrderItem(models.Model):
+    sales_order = models.ForeignKey(SalesOrder, on_delete=models.CASCADE, related_name='items')
+    product = models.ForeignKey('products.Product', on_delete=models.PROTECT)
+    quantity = models.DecimalField(max_digits=10, decimal_places=2)
+    unit_price = models.DecimalField(max_digits=12, decimal_places=2)
+    total_amount = models.DecimalField(max_digits=14, decimal_places=2)
+
+
+class DeliveryChallan(TenantAwareModel):
+    STATUS_CHOICES = (
+        ('pending', 'Pending Dispatch'),
+        ('dispatched', 'In Transit'),
+        ('delivered', 'Delivered'),
+    )
+
+    challan_number = models.CharField(max_length=80, db_index=True)
+    sales_order = models.ForeignKey(SalesOrder, on_delete=models.SET_NULL, null=True, blank=True, related_name='challans')
+    sale = models.ForeignKey(Sale, on_delete=models.SET_NULL, null=True, blank=True, related_name='challans')
+    customer = models.ForeignKey('customers.Customer', on_delete=models.PROTECT)
+    warehouse = models.ForeignKey('inventory.Warehouse', on_delete=models.PROTECT)
+    delivery_address = models.TextField(blank=True)
+    vehicle_number = models.CharField(max_length=60, blank=True)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
+    dispatched_at = models.DateTimeField(null=True, blank=True)
+    created_by = models.ForeignKey('accounts.User', on_delete=models.SET_NULL, null=True, blank=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        unique_together = ('business', 'challan_number')
+
+
+class CreditNote(TenantAwareModel):
+    STATUS_CHOICES = (
+        ('issued', 'Issued'),
+        ('applied', 'Applied to Balance'),
+    )
+
+    credit_note_number = models.CharField(max_length=80, db_index=True)
+    customer = models.ForeignKey('customers.Customer', on_delete=models.PROTECT, related_name='credit_notes')
+    sale = models.ForeignKey(Sale, on_delete=models.SET_NULL, null=True, blank=True)
+    sale_return = models.ForeignKey(SaleReturn, on_delete=models.SET_NULL, null=True, blank=True)
+    amount = models.DecimalField(max_digits=14, decimal_places=2)
+    reason = models.TextField(blank=True)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='issued')
+    created_by = models.ForeignKey('accounts.User', on_delete=models.SET_NULL, null=True, blank=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        unique_together = ('business', 'credit_note_number')

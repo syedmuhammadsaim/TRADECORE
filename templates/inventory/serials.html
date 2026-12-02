@@ -1,0 +1,62 @@
+{% extends 'base_app.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="fw-bold fs-3 mb-1"><i class="bi bi-qr-code text-primary me-2"></i> Serial Number Registry</h2>
+    <p class="text-muted small mb-0">Track individual unit serial numbers across warehouses and sales.</p>
+  </div>
+  <a href="{% url 'inventory:overview' %}" class="btn btn-tc-secondary btn-sm">Inventory Overview</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="tc-card p-4">
+      <h6 class="fw-bold mb-3">Register Serial Number</h6>
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Product</label>
+          <select name="product" class="form-select form-select-sm" required>
+            {% for p in products %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Warehouse</label>
+          <select name="warehouse" class="form-select form-select-sm" required>
+            {% for w in warehouses %}<option value="{{ w.id }}">{{ w.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Serial Number</label>
+          <input type="text" name="serial_number" class="form-control form-control-sm" placeholder="SN-2026-0001" required>
+        </div>
+        <button type="submit" class="btn btn-tc-primary btn-sm w-100">Register Serial</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="tc-card p-0 overflow-hidden">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light small text-muted text-uppercase">
+            <tr><th>Serial #</th><th>Product</th><th>Warehouse</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            {% for s in serials %}
+              <tr>
+                <td class="fw-bold"><code>{{ s.serial_number }}</code></td>
+                <td>{{ s.product.name }}</td>
+                <td class="small">{{ s.warehouse.name }}</td>
+                <td><span class="badge bg-success-subtle text-success small">{{ s.get_status_display }}</span></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4" class="text-center py-4 text-muted small">No serial numbers registered yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

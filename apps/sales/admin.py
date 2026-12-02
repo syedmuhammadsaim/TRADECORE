@@ -1,7 +1,8 @@
 from django.contrib import admin
 from .models import (
     CashRegister, CashierShift, CashDrawerMovement, ParkedOrder,
-    Sale, SaleItem, SalePayment, SaleReturn, SaleReturnItem
+    Sale, SaleItem, SalePayment, SaleReturn, SaleReturnItem,
+    Quotation, SalesOrder, DeliveryChallan, CreditNote
 )
 
 
@@ -67,3 +68,27 @@ class SaleReturnAdmin(admin.ModelAdmin):
     list_filter = ('status', 'restock_inventory', 'created_at')
     search_fields = ('return_number', 'sale__invoice_number')
     inlines = [SaleReturnItemInline]
+
+
+@admin.register(Quotation)
+class QuotationAdmin(admin.ModelAdmin):
+    list_display = ('quotation_number', 'customer', 'warehouse', 'status', 'total_amount', 'valid_until')
+    list_filter = ('status', 'business')
+
+
+@admin.register(SalesOrder)
+class SalesOrderAdmin(admin.ModelAdmin):
+    list_display = ('order_number', 'customer', 'warehouse', 'status', 'total_amount', 'created_at')
+    list_filter = ('status', 'business')
+
+
+@admin.register(DeliveryChallan)
+class DeliveryChallanAdmin(admin.ModelAdmin):
+    list_display = ('challan_number', 'customer', 'warehouse', 'status', 'vehicle_number', 'dispatched_at')
+    list_filter = ('status', 'business')
+
+
+@admin.register(CreditNote)
+class CreditNoteAdmin(admin.ModelAdmin):
+    list_display = ('credit_note_number', 'customer', 'amount', 'status', 'created_at')
+    list_filter = ('status', 'business')

@@ -1,0 +1,82 @@
+{% extends 'base_app.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="fw-bold fs-3 mb-1"><i class="bi bi-file-earmark-text text-primary me-2"></i> Sales Quotations</h2>
+    <p class="text-muted small mb-0">Prepare customer price quotes and convert accepted quotations into Sales Orders.</p>
+  </div>
+  <a href="{% url 'sales:orders' %}" class="btn btn-tc-secondary btn-sm">View Sales Orders</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="tc-card p-4">
+      <h6 class="fw-bold mb-3">Create Quotation</h6>
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Customer</label>
+          <select name="customer" class="form-select form-select-sm" required>
+            {% for c in customers %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Warehouse</label>
+          <select name="warehouse" class="form-select form-select-sm" required>
+            {% for w in warehouses %}<option value="{{ w.id }}">{{ w.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Product</label>
+          <select name="product" class="form-select form-select-sm" required>
+            {% for p in products %}<option value="{{ p.id }}">{{ p.name }} ({{ current_business.currency_symbol }}{{ p.selling_price }})</option>{% endfor %}
+          </select>
+        </div>
+        <div class="row g-2 mb-2">
+          <div class="col-6">
+            <label class="form-label small fw-semibold">Quantity</label>
+            <input type="number" name="quantity" step="0.01" min="1" value="1" class="form-control form-control-sm" required>
+          </div>
+          <div class="col-6">
+            <label class="form-label small fw-semibold">Valid Until</label>
+            <input type="date" name="valid_until" class="form-control form-control-sm">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-tc-primary btn-sm w-100 mt-2">Save Quotation</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="tc-card p-0 overflow-hidden">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light small text-muted text-uppercase">
+            <tr><th>Quote #</th><th>Customer</th><th>Status</th><th class="text-end">Total</th><th class="text-end">Action</th></tr>
+          </thead>
+          <tbody>
+            {% for q in quotations %}
+              <tr>
+                <td class="fw-bold">{{ q.quotation_number }}</td>
+                <td>{{ q.customer.name }}</td>
+                <td><span class="badge bg-secondary-subtle text-secondary small">{{ q.get_status_display }}</span></td>
+                <td class="text-end fw-bold">{{ current_business.currency_symbol }}{{ q.total_amount|floatformat:2 }}</td>
+                <td class="text-end">
+                  {% if q.status != 'converted' %}
+                    <form method="post" action="{% url 'sales:quotation_convert' q.id %}" class="d-inline">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-sm btn-tc-primary py-0 px-2">Convert to Order</button>
+                    </form>
+                  {% else %}Converted{% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5" class="text-center py-4 text-muted small">No quotations created yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

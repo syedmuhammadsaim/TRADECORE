@@ -1,0 +1,61 @@
+{% extends 'base_app.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="fw-bold fs-3 mb-1"><i class="bi bi-file-plus text-primary me-2"></i> Supplier Debit Notes</h2>
+    <p class="text-muted small mb-0">Issue debit notes for supplier returns or price adjustments.</p>
+  </div>
+  <a href="{% url 'purchases:list' %}" class="btn btn-tc-secondary btn-sm">Purchase Orders</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="tc-card p-4">
+      <h6 class="fw-bold mb-3">Issue Debit Note</h6>
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Supplier</label>
+          <select name="supplier" class="form-select form-select-sm" required>
+            {% for s in suppliers %}<option value="{{ s.id }}">{{ s.company_name }} (Payable: {{ current_business.currency_symbol }}{{ s.current_balance }})</option>{% endfor %}
+          </select>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Amount</label>
+          <input type="number" name="amount" step="0.01" min="0.01" class="form-control form-control-sm" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Reason</label>
+          <textarea name="reason" rows="2" class="form-control form-control-sm" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-tc-primary btn-sm w-100">Issue Debit Note</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="tc-card p-0 overflow-hidden">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light small text-muted text-uppercase">
+            <tr><th>Debit Note #</th><th>Supplier</th><th>Reason</th><th class="text-end">Amount</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            {% for dn in debit_notes %}
+              <tr>
+                <td class="fw-bold">{{ dn.debit_note_number }}</td>
+                <td>{{ dn.supplier.company_name }}</td>
+                <td class="small text-muted">{{ dn.reason }}</td>
+                <td class="text-end fw-bold text-success">{{ current_business.currency_symbol }}{{ dn.amount|floatformat:2 }}</td>
+                <td><span class="badge bg-success-subtle text-success small">{{ dn.get_status_display }}</span></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5" class="text-center py-4 text-muted small">No debit notes issued yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

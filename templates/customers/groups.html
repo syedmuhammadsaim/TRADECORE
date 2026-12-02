@@ -1,0 +1,57 @@
+{% extends 'base_app.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="fw-bold fs-3 mb-1"><i class="bi bi-people text-primary me-2"></i> Customer Groups & Tiers</h2>
+    <p class="text-muted small mb-0">Segment customers into VIP, Wholesale, or Retail tiers with automatic discounts.</p>
+  </div>
+  <a href="{% url 'customers:list' %}" class="btn btn-tc-secondary btn-sm">Customers Directory</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="tc-card p-4">
+      <h6 class="fw-bold mb-3">Create Customer Group</h6>
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Group Name</label>
+          <input type="text" name="name" class="form-control form-control-sm" placeholder="e.g. Wholesale VIP" required>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Default Discount (%)</label>
+          <input type="number" name="discount_percentage" step="0.01" min="0" max="100" value="0.00" class="form-control form-control-sm">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Description</label>
+          <textarea name="description" rows="2" class="form-control form-control-sm"></textarea>
+        </div>
+        <button type="submit" class="btn btn-tc-primary btn-sm w-100">Save Group</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="tc-card p-0 overflow-hidden">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light small text-muted text-uppercase">
+            <tr><th>Group Name</th><th>Discount %</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            {% for g in groups %}
+              <tr>
+                <td class="fw-bold">{{ g.name }}</td>
+                <td class="fw-semibold text-primary">{{ g.discount_percentage }}%</td>
+                <td class="small text-muted">{{ g.description|default:"—" }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="3" class="text-center py-4 text-muted small">No customer groups defined yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
