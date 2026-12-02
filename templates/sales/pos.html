@@ -6,6 +6,29 @@
   <div class="row g-3">
     <!-- Left Column: Product Selection & Barcode Scan -->
     <div class="col-lg-7 col-xl-8">
+      <!-- Shift & Offline Status Bar -->
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <div class="d-flex align-items-center gap-2 small">
+          {% if active_shift %}
+            <a href="{% url 'sales:shift_detail' active_shift.id %}" class="badge bg-success-subtle text-success border border-success-subtle text-decoration-none py-2 px-2">
+              <i class="bi bi-unlock-fill me-1"></i> Shift Open: {{ active_shift.register.name }}
+            </a>
+          {% else %}
+            <a href="{% url 'sales:registers' %}" class="badge bg-warning-subtle text-warning border border-warning-subtle text-decoration-none py-2 px-2">
+              <i class="bi bi-lock-fill me-1"></i> No Active Shift (Open Register)
+            </a>
+          {% endif %}
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <button type="button" id="btn-sync-offline" class="btn btn-sm btn-outline-warning d-none">
+            <i class="bi bi-cloud-arrow-up me-1"></i> Sync Offline (<span id="offline-count">0</span>)
+          </button>
+          <button type="button" id="btn-view-parked" class="btn btn-sm btn-tc-secondary" data-bs-toggle="modal" data-bs-target="#parkedOrdersModal">
+            <i class="bi bi-pause-circle me-1"></i> Parked (<span id="parked-count">{{ parked_orders|length }}</span>)
+          </button>
+        </div>
+      </div>
+
       <div class="tc-card p-3 mb-3">
         <div class="row g-2 align-items-center">
           <div class="col-md-5">
@@ -45,7 +68,10 @@
       <div class="tc-card p-3 d-flex flex-column" style="height: calc(100vh - 120px); min-height: 600px;">
         <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
           <h5 class="fw-bold mb-0"><i class="bi bi-cart3 text-primary me-2"></i> Current Order</h5>
-          <button id="btn-clear-cart" class="btn btn-sm btn-outline-danger">Clear</button>
+          <div class="d-flex gap-1">
+            <button id="btn-park-order" type="button" class="btn btn-sm btn-outline-secondary" title="Hold / Park Order"><i class="bi bi-pause-fill"></i> Hold</button>
+            <button id="btn-clear-cart" type="button" class="btn btn-sm btn-outline-danger">Clear</button>
+          </div>
         </div>
 
         <!-- Customer Selector -->
@@ -87,22 +113,35 @@
           </div>
 
           <!-- Payment Tender Selection -->
-          <div class="row g-2 mb-3">
-            <div class="col-4">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="small fw-semibold">Payment Method</span>
+            <button type="button" id="btn-toggle-split" class="btn btn-link btn-sm p-0 text-decoration-none small">+ Split Payment</button>
+          </div>
+          <div class="row g-1 mb-2" id="single-payment-row">
+            <div class="col-3">
               <input type="radio" class="btn-check" name="payment-method" id="pay-cash" value="cash" checked>
-              <label class="btn btn-outline-secondary btn-sm w-100" for="pay-cash"><i class="bi bi-cash"></i> Cash</label>
+              <label class="btn btn-outline-secondary btn-sm w-100 px-1" for="pay-cash"><i class="bi bi-cash"></i> Cash</label>
             </div>
-            <div class="col-4">
+            <div class="col-3">
               <input type="radio" class="btn-check" name="payment-method" id="pay-card" value="card">
-              <label class="btn btn-outline-secondary btn-sm w-100" for="pay-card"><i class="bi bi-credit-card"></i> Card</label>
+              <label class="btn btn-outline-secondary btn-sm w-100 px-1" for="pay-card"><i class="bi bi-credit-card"></i> Card</label>
             </div>
-            <div class="col-4">
+            <div class="col-3">
               <input type="radio" class="btn-check" name="payment-method" id="pay-bank" value="bank_transfer">
-              <label class="btn btn-outline-secondary btn-sm w-100" for="pay-bank"><i class="bi bi-bank"></i> Bank</label>
+              <label class="btn btn-outline-secondary btn-sm w-100 px-1" for="pay-bank"><i class="bi bi-bank"></i> Bank</label>
+            </div>
+            <div class="col-3">
+              <input type="radio" class="btn-check" name="payment-method" id="pay-digital" value="digital">
+              <label class="btn btn-outline-secondary btn-sm w-100 px-1" for="pay-digital"><i class="bi bi-qr-code"></i> Digital</label>
             </div>
           </div>
 
-          <div class="mb-3">
+          <div id="split-payments-box" class="d-none border rounded p-2 mb-2 bg-body-tertiary">
+            <div id="split-rows"></div>
+            <button type="button" id="btn-add-split-row" class="btn btn-sm btn-outline-secondary w-100 mt-1">+ Add Tender Line</button>
+          </div>
+
+          <div class="mb-3" id="single-paid-box">
             <div class="d-flex justify-content-between align-items-center">
               <label class="form-label small fw-semibold mb-0">Tender Amount Paid</label>
               <span id="change-display" class="small text-success fw-bold"></span>
@@ -118,6 +157,21 @@
     </div>
   </div>
 </div>
+
+<!-- Parked Orders Modal -->
+<div class="modal fade" id="parkedOrdersModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold"><i class="bi bi-pause-circle text-primary me-2"></i> Held / Parked Orders</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="parked-orders-body">
+        <div class="text-center text-muted py-4 small">Loading parked orders...</div>
+      </div>
+    </div>
+  </div>
+</div>
 {% endblock %}
 
 {% block extra_js %}
@@ -126,6 +180,8 @@ document.addEventListener('DOMContentLoaded', function() {
   const currencySymbol = '{{ current_business.currency_symbol }}';
   const allowNegative = {{ current_business.allow_negative_stock|yesno:"true,false" }};
   let cart = [];
+  let parkedOrderId = null;
+  let splitMode = false;
 
   const searchInput = document.getElementById('pos-search-input');
   const warehouseSelect = document.getElementById('pos-warehouse-select');
@@ -333,13 +389,229 @@ document.addEventListener('DOMContentLoaded', function() {
   // Initial load
   fetchProducts();
 
+  // Offline Queue Helpers
+  const OFFLINE_KEY = 'tc_offline_pos_queue';
+  const syncOfflineBtn = document.getElementById('btn-sync-offline');
+  const offlineCountSpan = document.getElementById('offline-count');
+
+  function getOfflineQueue() {
+    try { return JSON.parse(localStorage.getItem(OFFLINE_KEY) || '[]'); } catch (e) { return []; }
+  }
+  function saveOfflineQueue(q) {
+    localStorage.setItem(OFFLINE_KEY, JSON.stringify(q));
+    refreshOfflineBadge();
+  }
+  function refreshOfflineBadge() {
+    const q = getOfflineQueue();
+    offlineCountSpan.textContent = q.length;
+    if (q.length > 0) syncOfflineBtn.classList.remove('d-none');
+    else syncOfflineBtn.classList.add('d-none');
+  }
+  refreshOfflineBadge();
+
+  function generateIdempotencyKey() {
+    return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ('pos-' + Date.now() + '-' + Math.random().toString(36).slice(2));
+  }
+
+  function syncOfflineOrders() {
+    const queue = getOfflineQueue();
+    if (queue.length === 0) return;
+    syncOfflineBtn.disabled = true;
+    fetch("{% url 'sales:pos_sync_offline' %}", {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+      body: JSON.stringify({ orders: queue })
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.success) {
+        const failed = [];
+        data.results.forEach(r => { if (!r.success) failed.push(queue[r.index]); });
+        saveOfflineQueue(failed);
+        alert(`Synced ${queue.length - failed.length} offline order(s). ${failed.length ? failed.length + ' failed.' : ''}`);
+        fetchProducts();
+      }
+      syncOfflineBtn.disabled = false;
+    })
+    .catch(() => { syncOfflineBtn.disabled = false; });
+  }
+  syncOfflineBtn.addEventListener('click', syncOfflineOrders);
+  window.addEventListener('online', syncOfflineOrders);
+
+  // Split Payment Controls
+  const toggleSplitBtn = document.getElementById('btn-toggle-split');
+  const singlePayRow = document.getElementById('single-payment-row');
+  const singlePaidBox = document.getElementById('single-paid-box');
+  const splitBox = document.getElementById('split-payments-box');
+  const splitRows = document.getElementById('split-rows');
+  const addSplitRowBtn = document.getElementById('btn-add-split-row');
+
+  function addSplitRow(method = 'cash', amount = '0.00') {
+    const row = document.createElement('div');
+    row.className = 'row g-1 mb-1 align-items-center split-row';
+    row.innerHTML = `
+      <div class="col-5">
+        <select class="form-select form-select-sm split-method">
+          <option value="cash" ${method === 'cash' ? 'selected' : ''}>Cash</option>
+          <option value="card" ${method === 'card' ? 'selected' : ''}>Card</option>
+          <option value="bank_transfer" ${method === 'bank_transfer' ? 'selected' : ''}>Bank</option>
+          <option value="digital" ${method === 'digital' ? 'selected' : ''}>Digital</option>
+        </select>
+      </div>
+      <div class="col-5">
+        <input type="number" step="0.01" min="0" value="${amount}" class="form-control form-control-sm text-end split-amount">
+      </div>
+      <div class="col-2 text-end">
+        <button type="button" class="btn btn-sm btn-outline-danger py-0 px-1 btn-rem-split">&times;</button>
+      </div>
+    `;
+    row.querySelector('.btn-rem-split').addEventListener('click', () => row.remove());
+    splitRows.appendChild(row);
+  }
+
+  toggleSplitBtn.addEventListener('click', () => {
+    splitMode = !splitMode;
+    if (splitMode) {
+      singlePayRow.classList.add('d-none');
+      singlePaidBox.classList.add('d-none');
+      splitBox.classList.remove('d-none');
+      toggleSplitBtn.textContent = 'Use Single Payment';
+      if (splitRows.children.length === 0) {
+        addSplitRow('cash', paidInput.value || '0.00');
+        addSplitRow('card', '0.00');
+      }
+    } else {
+      singlePayRow.classList.remove('d-none');
+      singlePaidBox.classList.remove('d-none');
+      splitBox.classList.add('d-none');
+      toggleSplitBtn.textContent = '+ Split Payment';
+    }
+  });
+  addSplitRowBtn.addEventListener('click', () => addSplitRow('cash', '0.00'));
+
+  // Hold / Park Order
+  document.getElementById('btn-park-order').addEventListener('click', () => {
+    if (cart.length === 0) { alert('Cart is empty.'); return; }
+    const label = prompt('Enter hold reference label (e.g. Table 4 or Customer Name):', 'Walk-in Hold');
+    if (label === null) return;
+    fetch("{% url 'sales:pos_park' %}", {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+      body: JSON.stringify({
+        warehouse_id: warehouseSelect.value,
+        customer_id: document.getElementById('pos-customer-select').value || null,
+        reference_label: label,
+        discount_amount: parseFloat(discountInput.value) || 0,
+        items: cart
+      })
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.success) {
+        cart = [];
+        parkedOrderId = null;
+        renderCart();
+        const cnt = document.getElementById('parked-count');
+        cnt.textContent = parseInt(cnt.textContent || '0') + 1;
+      } else {
+        alert(data.error || 'Failed to hold order');
+      }
+    });
+  });
+
+  // Load Parked Orders Modal
+  document.getElementById('parkedOrdersModal').addEventListener('show.bs.modal', () => {
+    const body = document.getElementById('parked-orders-body');
+    fetch("{% url 'sales:pos_parked' %}")
+      .then(res => res.json())
+      .then(data => {
+        document.getElementById('parked-count').textContent = data.parked_orders.length;
+        if (data.parked_orders.length === 0) {
+          body.innerHTML = '<div class="text-center text-muted py-4 small">No parked orders.</div>';
+          return;
+        }
+        body.innerHTML = data.parked_orders.map(o => `
+          <div class="d-flex justify-content-between align-items-center p-2 border rounded mb-2">
+            <div>
+              <div class="fw-bold">${o.reference_label}</div>
+              <div class="small text-muted">${o.customer_name} &bull; ${o.items.length} item(s) &bull; ${o.created_at}</div>
+            </div>
+            <div class="d-flex gap-1">
+              <button class="btn btn-sm btn-tc-primary btn-resume-parked" data-id="${o.id}">Resume</button>
+              <button class="btn btn-sm btn-outline-danger btn-del-parked" data-id="${o.id}">&times;</button>
+            </div>
+          </div>
+        `).join('');
+
+        body.querySelectorAll('.btn-resume-parked').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const found = data.parked_orders.find(x => x.id === btn.dataset.id);
+            if (found) {
+              cart = found.items;
+              parkedOrderId = found.id;
+              warehouseSelect.value = found.warehouse_id;
+              document.getElementById('pos-customer-select').value = found.customer_id || '';
+              discountInput.value = found.discount_amount;
+              renderCart();
+              bootstrap.Modal.getInstance(document.getElementById('parkedOrdersModal')).hide();
+            }
+          });
+        });
+
+        body.querySelectorAll('.btn-del-parked').forEach(btn => {
+          btn.addEventListener('click', () => {
+            fetch(`/app/sales/pos/parked/${btn.dataset.id}/delete/`, {
+              method: 'POST',
+              headers: { 'X-CSRFToken': '{{ csrf_token }}' }
+            }).then(() => btn.closest('.border').remove());
+          });
+        });
+      });
+  });
+
   // Checkout Execution
   checkoutBtn.addEventListener('click', function() {
     const warehouseId = warehouseSelect.value;
     const customerId = document.getElementById('pos-customer-select').value;
-    const paymentMethod = document.querySelector('input[name="payment-method"]:checked').value;
-    const paidAmount = parseFloat(paidInput.value) || 0;
     const discountAmount = parseFloat(discountInput.value) || 0;
+    const idempotencyKey = generateIdempotencyKey();
+
+    const payload = {
+      idempotency_key: idempotencyKey,
+      parked_order_id: parkedOrderId,
+      warehouse_id: warehouseId,
+      customer_id: customerId || null,
+      discount_amount: discountAmount,
+      items: cart,
+    };
+
+    if (splitMode) {
+      const payments = [];
+      splitRows.querySelectorAll('.split-row').forEach(r => {
+        const amt = parseFloat(r.querySelector('.split-amount').value) || 0;
+        if (amt > 0) {
+          payments.push({
+            payment_method: r.querySelector('.split-method').value,
+            amount: amt
+          });
+        }
+      });
+      payload.payments = payments;
+    } else {
+      payload.payment_method = document.querySelector('input[name="payment-method"]:checked').value;
+      payload.paid_amount = parseFloat(paidInput.value) || 0;
+    }
+
+    if (!navigator.onLine) {
+      const q = getOfflineQueue();
+      q.push(payload);
+      saveOfflineQueue(q);
+      cart = [];
+      parkedOrderId = null;
+      renderCart();
+      alert('Offline mode: Order saved locally and will auto-sync when connection returns.');
+      return;
+    }
 
     checkoutBtn.disabled = true;
     checkoutBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Processing Sale...';
@@ -350,14 +622,7 @@ document.addEventListener('DOMContentLoaded', function() {
         'Content-Type': 'application/json',
         'X-CSRFToken': '{{ csrf_token }}',
       },
-      body: JSON.stringify({
-        warehouse_id: warehouseId,
-        customer_id: customerId || null,
-        payment_method: paymentMethod,
-        paid_amount: paidAmount,
-        discount_amount: discountAmount,
-        items: cart,
-      })
+      body: JSON.stringify(payload)
     })
     .then(res => res.json())
     .then(data => {
@@ -369,10 +634,16 @@ document.addEventListener('DOMContentLoaded', function() {
         checkoutBtn.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Complete & Print Receipt';
       }
     })
-    .catch(err => {
-      alert('Network error during checkout');
+    .catch(() => {
+      const q = getOfflineQueue();
+      q.push(payload);
+      saveOfflineQueue(q);
+      cart = [];
+      parkedOrderId = null;
+      renderCart();
       checkoutBtn.disabled = false;
       checkoutBtn.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Complete & Print Receipt';
+      alert('Network unreachable: Order queued offline for safe sync.');
     });
   });
 });

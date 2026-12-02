@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ page_title }}</title>
+  <style>
+    @page {
+      size: {{ receipt_width }} auto;
+      margin: 2mm;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Courier New', Courier, monospace;
+      color: #1C1917;
+      background: #FAF9F6;
+      margin: 0;
+      padding: 16px;
+    }
+    .receipt-toolbar {
+      max-width: 340px;
+      margin: 0 auto 14px auto;
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+    .receipt-toolbar a, .receipt-toolbar button {
+      font-family: system-ui, sans-serif;
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 5px;
+      border: 1px solid #E7E5E4;
+      background: #FFFFFF;
+      color: #1C1917;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .receipt-toolbar button.primary {
+      background: #9A3412;
+      color: #FFFFFF;
+      border-color: #9A3412;
+      font-weight: 600;
+    }
+    .receipt-paper {
+      width: {{ receipt_width }};
+      margin: 0 auto;
+      background: #FFFFFF;
+      padding: 10px 8px;
+      border: 1px dashed #D6D3D1;
+      font-size: {% if receipt_width == '58mm' %}11px{% else %}12px{% endif %};
+      line-height: 1.35;
+    }
+    .center { text-align: center; }
+    .right { text-align: right; }
+    .bold { font-weight: bold; }
+    .divider { border-top: 1px dashed #57534E; margin: 6px 0; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 2px 0; vertical-align: top; }
+    @media print {
+      body { background: #FFFFFF; padding: 0; }
+      .receipt-toolbar { display: none !important; }
+      .receipt-paper { border: none; width: 100%; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="receipt-toolbar">
+    <a href="?width=58mm">58mm</a>
+    <a href="?width=80mm">80mm</a>
+    <button class="primary" onclick="window.print()">Print Receipt</button>
+    <a href="{% url 'sales:detail' sale.id %}">Back</a>
+  </div>
+
+  <div class="receipt-paper">
+    <div class="center">
+      <div class="bold" style="font-size: 1.15em;">{{ current_business.name }}</div>
+      {% if current_business.address %}<div>{{ current_business.address }}</div>{% endif %}
+      {% if current_business.phone %}<div>Tel: {{ current_business.phone }}</div>{% endif %}
+      {% if current_business.tax_number %}<div>Tax ID: {{ current_business.tax_number }}</div>{% endif %}
+    </div>
+
+    <div class="divider"></div>
+
+    <div><span class="bold">Invoice:</span> {{ sale.invoice_number }}</div>
+    <div><span class="bold">Date:</span> {{ sale.sale_date|date:"Y-m-d H:i" }}</div>
+    <div><span class="bold">Customer:</span> {{ sale.customer.name|default:"Walk-in" }}</div>
+    {% if sale.created_by %}<div><span class="bold">Cashier:</span> {{ sale.created_by.get_full_name|default:sale.created_by.email }}</div>{% endif %}
+
+    <div class="divider"></div>
+
+    <table>
+      <thead>
+        <tr>
+          <th align="left">Item</th>
+          <th align="right">Qty</th>
+          <th align="right">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+          <tr>
+            <td>{{ item.product.name }}<br><small>@ {{ current_business.currency_symbol }}{{ item.unit_price|floatformat:2 }}</small></td>
+            <td class="right">{{ item.quantity|floatformat:0 }}</td>
+            <td class="right">{{ current_business.currency_symbol }}{{ item.total_amount|floatformat:2 }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div class="divider"></div>
+
+    <table>
+      <tr><td>Subtotal</td><td class="right">{{ current_business.currency_symbol }}{{ sale.subtotal|floatformat:2 }}</td></tr>
+      <tr><td>Tax</td><td class="right">{{ current_business.currency_symbol }}{{ sale.tax_amount|floatformat:2 }}</td></tr>
+      {% if sale.discount_amount > 0 %}
+        <tr><td>Discount</td><td class="right">-{{ current_business.currency_symbol }}{{ sale.discount_amount|floatformat:2 }}</td></tr>
+      {% endif %}
+      <tr class="bold" style="font-size: 1.1em;">
+        <td>TOTAL</td>
+        <td class="right">{{ current_business.currency_symbol }}{{ sale.total_amount|floatformat:2 }}</td>
+      </tr>
+      {% for p in payments %}
+        <tr><td>Paid ({{ p.get_payment_method_display }})</td><td class="right">{{ current_business.currency_symbol }}{{ p.amount|floatformat:2 }}</td></tr>
+      {% endfor %}
+      {% if sale.due_amount > 0 %}
+        <tr class="bold"><td>Balance Due</td><td class="right">{{ current_business.currency_symbol }}{{ sale.due_amount|floatformat:2 }}</td></tr>
+      {% endif %}
+    </table>
+
+    <div class="divider"></div>
+
+    <div class="center">
+      <div>Thank you for your business!</div>
+      <small>Powered by TRADECORE</small>
+    </div>
+  </div>
+</body>
+</html>

@@ -78,8 +78,11 @@
 
         <!-- Sales & Procurement -->
         <div class="tc-nav-section-title">Sales & Procurement</div>
-        <a href="{% url 'sales:list' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'sales' and request.resolver_match.url_name != 'pos' %}active{% endif %}">
+        <a href="{% url 'sales:list' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'sales' and request.resolver_match.url_name != 'pos' and request.resolver_match.url_name != 'registers' and request.resolver_match.url_name != 'shift_detail' %}active{% endif %}">
           <span class="link-inner"><i class="bi bi-receipt"></i> Sales Invoices</span>
+        </a>
+        <a href="{% url 'sales:registers' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'registers' or request.resolver_match.url_name == 'shift_detail' %}active{% endif %}">
+          <span class="link-inner"><i class="bi bi-cash-register"></i> Cash Registers</span>
         </a>
         <a href="{% url 'purchases:list' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'purchases' %}active{% endif %}">
           <span class="link-inner"><i class="bi bi-bag-check"></i> Purchases</span>
