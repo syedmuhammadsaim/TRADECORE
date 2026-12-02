@@ -156,6 +156,10 @@
         <a href="{% url 'accounts:security' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'security' %}active{% endif %}">
           <span class="link-inner"><i class="bi bi-shield-check"></i> Security & 2FA</span>
         </a>
+        <a href="{% url 'api:swagger_docs' %}" target="_blank" class="tc-sidebar-link">
+          <span class="link-inner"><i class="bi bi-braces"></i> REST API Docs</span>
+          <i class="bi bi-box-arrow-up-right small"></i>
+        </a>
 
         {% if user.is_platform_admin or user.is_superuser %}
         <!-- Platform Super Admin -->
