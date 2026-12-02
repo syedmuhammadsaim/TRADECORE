@@ -423,6 +423,57 @@ body {
   padding: 0.85rem 0.85rem 0.3rem 0.85rem;
 }
 
+.tc-nav-section-toggle {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--tc-text-muted);
+  padding: 0.65rem 0.85rem 0.4rem 0.85rem;
+  margin-top: 0.25rem;
+  border-radius: var(--tc-radius-sm);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.tc-nav-section-toggle:hover {
+  background-color: var(--tc-surface-subtle);
+  color: var(--tc-text-main);
+}
+
+.tc-nav-section-toggle .tc-chevron {
+  font-size: 0.75rem;
+  transition: transform 0.2s ease;
+}
+
+.tc-nav-section-toggle[aria-expanded="true"] .tc-chevron {
+  transform: rotate(180deg);
+}
+
+.tc-header-section-btn {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--tc-text-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--tc-radius-sm);
+  padding: 0.35rem 0.65rem;
+  transition: all 0.15s ease;
+}
+
+.tc-header-section-btn:hover,
+.tc-header-section-btn.show {
+  color: var(--tc-accent);
+  background-color: var(--tc-accent-soft);
+  border-color: var(--bs-primary-border-subtle);
+}
+
 .tc-sidebar-link {
   display: flex;
   align-items: center;

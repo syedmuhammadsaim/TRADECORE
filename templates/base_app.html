@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   
   <!-- TRADECORE Enterprise CSS -->
-  <link rel="stylesheet" href="{% static 'css/tradecore.css' %}?v=3.0">
+  <link rel="stylesheet" href="{% static 'css/tradecore.css' %}?v=3.1">
   
   {% block extra_css %}{% endblock %}
 </head>
@@ -67,113 +67,162 @@
           <span class="badge bg-success text-white small" style="font-size: 0.65rem;">POS</span>
         </a>
 
-        <!-- Catalog & Inventory -->
-        <div class="tc-nav-section-title">Inventory & Catalog</div>
-        <a href="{% url 'products:list' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'products' %}active{% endif %}">
-          <span class="link-inner"><i class="bi bi-box-seam"></i> Products Catalog</span>
-        </a>
-        <a href="{% url 'inventory:overview' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'inventory' and request.resolver_match.url_name != 'batches' and request.resolver_match.url_name != 'counts' and request.resolver_match.url_name != 'reorders' %}active{% endif %}">
-          <span class="link-inner"><i class="bi bi-archive"></i> Stock & Warehouses</span>
-        </a>
-        <a href="{% url 'inventory:batches' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'batches' %}active{% endif %}">
-          <span class="link-inner"><i class="bi bi-upc"></i> Batches & Expiry</span>
-        </a>
-        <a href="{% url 'inventory:counts' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'counts' %}active{% endif %}">
-          <span class="link-inner"><i class="bi bi-clipboard-check"></i> Stock Counts</span>
-        </a>
-        <a href="{% url 'inventory:reorders' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'reorders' %}active{% endif %}">
-          <span class="link-inner"><i class="bi bi-cart-plus"></i> Reorder Alerts</span>
-        </a>
+        <!-- Catalog & Inventory (Collapsible) -->
+        <button class="tc-nav-section-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#navInventory" aria-expanded="{% if request.resolver_match.app_name == 'products' or request.resolver_match.app_name == 'inventory' %}true{% else %}false{% endif %}">
+          <span>Inventory & Catalog</span>
+          <i class="bi bi-chevron-down tc-chevron"></i>
+        </button>
+        <div class="collapse {% if request.resolver_match.app_name == 'products' or request.resolver_match.app_name == 'inventory' %}show{% endif %}" id="navInventory">
+          <a href="{% url 'products:list' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'products' %}active{% endif %}">
+            <span class="link-inner"><i class="bi bi-box-seam"></i> Products Catalog</span>
+          </a>
+          <a href="{% url 'inventory:overview' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'inventory' and request.resolver_match.url_name != 'batches' and request.resolver_match.url_name != 'counts' and request.resolver_match.url_name != 'reorders' and request.resolver_match.url_name != 'serials' and request.resolver_match.url_name != 'transfer_approvals' %}active{% endif %}">
+            <span class="link-inner"><i class="bi bi-archive"></i> Stock & Warehouses</span>
+          </a>
+          <a href="{% url 'inventory:batches' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'batches' %}active{% endif %}">
+            <span class="link-inner"><i class="bi bi-upc"></i> Batches & Expiry</span>
+          </a>
+          <a href="{% url 'inventory:serials' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'serials' %}active{% endif %}">
+            <span class="link-inner"><i class="bi bi-qr-code"></i> Serial Numbers</span>
+          </a>
+          <a href="{% url 'inventory:counts' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'counts' %}active{% endif %}">
+            <span class="link-inner"><i class="bi bi-clipboard-check"></i> Stock Counts</span>
+          </a>
+          <a href="{% url 'inventory:reorders' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'reorders' %}active{% endif %}">
+            <span class="link-inner"><i class="bi bi-cart-plus"></i> Reorder Alerts</span>
+          </a>
+          <a href="{% url 'inventory:transfer_approvals' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'transfer_approvals' %}active{% endif %}">
+            <span class="link-inner"><i class="bi bi-arrow-left-right"></i> Transfer Approvals</span>
+          </a>
+        </div>
 
-        <!-- Sales & Procurement -->
-        <div class="tc-nav-section-title">Sales & Procurement</div>
-        <a href="{% url 'sales:list' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'sales' and request.resolver_match.url_name == 'list' %}active{% endif %}">
-          <span class="link-inner"><i class="bi bi-receipt"></i> Sales Invoices</span>
-        </a>
-        <a href="{% url 'sales:quotations' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'quotations' or request.resolver_match.url_name == 'orders' or request.resolver_match.url_name == 'challans' %}active{% endif %}">
-          <span class="link-inner"><i class="bi bi-file-earmark-text"></i> Quotations & Orders</span>
-        </a>
-        <a href="{% url 'sales:registers' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'registers' or request.resolver_match.url_name == 'shift_detail' %}active{% endif %}">
-          <span class="link-inner"><i class="bi bi-cash-register"></i> Cash Registers</span>
-        </a>
-        <a href="{% url 'purchases:list' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'purchases' and request.resolver_match.url_name == 'list' %}active{% endif %}">
-          <span class="link-inner"><i class="bi bi-bag-check"></i> Purchases</span>
-        </a>
-        <a href="{% url 'purchases:grns' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'grns' or request.resolver_match.url_name == 'requisitions' %}active{% endif %}">
-          <span class="link-inner"><i class="bi bi-box-arrow-in-down"></i> GRN & Requisitions</span>
-        </a>
-        <a href="{% url 'customers:list' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'customers' and request.resolver_match.url_name != 'aging' %}active{% endif %}">
-          <span class="link-inner"><i class="bi bi-people"></i> Customers (CRM)</span>
-        </a>
-        <a href="{% url 'customers:aging' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'aging' %}active{% endif %}">
-          <span class="link-inner"><i class="bi bi-hourglass-split"></i> Receivable Aging</span>
-        </a>
-        <a href="{% url 'suppliers:list' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'suppliers' %}active{% endif %}">
-          <span class="link-inner"><i class="bi bi-truck"></i> Suppliers</span>
-        </a>
+        <!-- Sales & Procurement (Collapsible) -->
+        <button class="tc-nav-section-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#navSalesProc" aria-expanded="{% if request.resolver_match.app_name == 'sales' and request.resolver_match.url_name != 'pos' or request.resolver_match.app_name == 'purchases' or request.resolver_match.app_name == 'customers' or request.resolver_match.app_name == 'suppliers' %}true{% else %}false{% endif %}">
+          <span>Sales & Procurement</span>
+          <i class="bi bi-chevron-down tc-chevron"></i>
+        </button>
+        <div class="collapse {% if request.resolver_match.app_name == 'sales' and request.resolver_match.url_name != 'pos' or request.resolver_match.app_name == 'purchases' or request.resolver_match.app_name == 'customers' or request.resolver_match.app_name == 'suppliers' %}show{% endif %}" id="navSalesProc">
+          <a href="{% url 'sales:list' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'sales' and request.resolver_match.url_name == 'list' %}active{% endif %}">
+            <span class="link-inner"><i class="bi bi-receipt"></i> Sales Invoices</span>
+          </a>
+          <a href="{% url 'sales:quotations' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'quotations' %}active{% endif %}">
+            <span class="link-inner"><i class="bi bi-file-earmark-text"></i> Quotations</span>
+          </a>
+          <a href="{% url 'sales:orders' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'orders' %}active{% endif %}">
+            <span class="link-inner"><i class="bi bi-cart-check"></i> Sales Orders</span>
+          </a>
+          <a href="{% url 'sales:challans' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'challans' %}active{% endif %}">
+            <span class="link-inner"><i class="bi bi-truck"></i> Delivery Challans</span>
+          </a>
+          <a href="{% url 'sales:credit_notes' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'credit_notes' %}active{% endif %}">
+            <span class="link-inner"><i class="bi bi-file-minus"></i> Credit Notes</span>
+          </a>
+          <a href="{% url 'sales:registers' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'registers' or request.resolver_match.url_name == 'shift_detail' %}active{% endif %}">
+            <span class="link-inner"><i class="bi bi-cash-register"></i> Cash Registers</span>
+          </a>
+          <a href="{% url 'purchases:list' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'purchases' and request.resolver_match.url_name == 'list' %}active{% endif %}">
+            <span class="link-inner"><i class="bi bi-bag-check"></i> Purchases</span>
+          </a>
+          <a href="{% url 'purchases:requisitions' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'requisitions' %}active{% endif %}">
+            <span class="link-inner"><i class="bi bi-file-earmark-plus"></i> Requisitions</span>
+          </a>
+          <a href="{% url 'purchases:grns' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'grns' %}active{% endif %}">
+            <span class="link-inner"><i class="bi bi-box-arrow-in-down"></i> Goods Received (GRN)</span>
+          </a>
+          <a href="{% url 'purchases:debit_notes' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'debit_notes' %}active{% endif %}">
+            <span class="link-inner"><i class="bi bi-file-plus"></i> Debit Notes</span>
+          </a>
+          <a href="{% url 'customers:list' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'customers' and request.resolver_match.url_name == 'list' %}active{% endif %}">
+            <span class="link-inner"><i class="bi bi-people"></i> Customers (CRM)</span>
+          </a>
+          <a href="{% url 'customers:groups' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'groups' %}active{% endif %}">
+            <span class="link-inner"><i class="bi bi-tags"></i> Customer Groups</span>
+          </a>
+          <a href="{% url 'customers:aging' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'aging' %}active{% endif %}">
+            <span class="link-inner"><i class="bi bi-hourglass-split"></i> Receivable Aging</span>
+          </a>
+          <a href="{% url 'suppliers:list' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'suppliers' %}active{% endif %}">
+            <span class="link-inner"><i class="bi bi-building-gear"></i> Suppliers</span>
+          </a>
+        </div>
 
-        <!-- Financial & Corporate -->
-        <div class="tc-nav-section-title">Finance & Organization</div>
-        <a href="{% url 'finance:index' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'finance' and request.resolver_match.url_name == 'index' %}active{% endif %}">
-          <span class="link-inner"><i class="bi bi-cash-coin"></i> Accounts & Ledger</span>
-        </a>
-        <a href="{% url 'finance:journals' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'journals' or request.resolver_match.url_name == 'ledger' %}active{% endif %}">
-          <span class="link-inner"><i class="bi bi-journal-text"></i> Journal & GL</span>
-        </a>
-        <a href="{% url 'finance:trial_balance' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'trial_balance' or request.resolver_match.url_name == 'balance_sheet' or request.resolver_match.url_name == 'cash_flow' %}active{% endif %}">
-          <span class="link-inner"><i class="bi bi-bank2"></i> Financial Statements</span>
-        </a>
-        <a href="{% url 'finance:fiscal_years' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'fiscal_years' or request.resolver_match.url_name == 'reconciliation' or request.resolver_match.url_name == 'tax_centers' %}active{% endif %}">
-          <span class="link-inner"><i class="bi bi-calendar-range"></i> Periods, Tax & Recon</span>
-        </a>
-        <a href="{% url 'branches:list' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'branches' %}active{% endif %}">
-          <span class="link-inner"><i class="bi bi-building"></i> Branch Outlets</span>
-        </a>
-        <a href="{% url 'employees:list' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'employees' and request.resolver_match.url_name == 'list' %}active{% endif %}">
-          <span class="link-inner"><i class="bi bi-person-badge"></i> Staff & Roles</span>
-        </a>
-        <a href="{% url 'employees:attendance' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'attendance' or request.resolver_match.url_name == 'leaves' or request.resolver_match.url_name == 'payroll' %}active{% endif %}">
-          <span class="link-inner"><i class="bi bi-clock"></i> HR, Leaves & Payroll</span>
-        </a>
-        <a href="{% url 'reports:index' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'reports' and request.resolver_match.url_name != 'analytics' %}active{% endif %}">
-          <span class="link-inner"><i class="bi bi-graph-up"></i> Reports & P&L</span>
-        </a>
-        <a href="{% url 'reports:analytics' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'analytics' %}active{% endif %}">
-          <span class="link-inner"><i class="bi bi-bar-chart-line"></i> Analytics Hub</span>
-        </a>
+        <!-- Finance & Organization (Collapsible) -->
+        <button class="tc-nav-section-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#navFinanceOrg" aria-expanded="{% if request.resolver_match.app_name == 'finance' or request.resolver_match.app_name == 'branches' or request.resolver_match.app_name == 'employees' or request.resolver_match.app_name == 'reports' %}true{% else %}false{% endif %}">
+          <span>Finance & Organization</span>
+          <i class="bi bi-chevron-down tc-chevron"></i>
+        </button>
+        <div class="collapse {% if request.resolver_match.app_name == 'finance' or request.resolver_match.app_name == 'branches' or request.resolver_match.app_name == 'employees' or request.resolver_match.app_name == 'reports' %}show{% endif %}" id="navFinanceOrg">
+          <a href="{% url 'finance:index' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'finance' and request.resolver_match.url_name == 'index' %}active{% endif %}">
+            <span class="link-inner"><i class="bi bi-cash-coin"></i> Accounts & Ledger</span>
+          </a>
+          <a href="{% url 'finance:journals' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'journals' or request.resolver_match.url_name == 'ledger' %}active{% endif %}">
+            <span class="link-inner"><i class="bi bi-journal-text"></i> Journal & GL</span>
+          </a>
+          <a href="{% url 'finance:trial_balance' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'trial_balance' or request.resolver_match.url_name == 'balance_sheet' or request.resolver_match.url_name == 'cash_flow' %}active{% endif %}">
+            <span class="link-inner"><i class="bi bi-bank2"></i> Financial Statements</span>
+          </a>
+          <a href="{% url 'finance:fiscal_years' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'fiscal_years' or request.resolver_match.url_name == 'reconciliation' or request.resolver_match.url_name == 'tax_centers' or request.resolver_match.url_name == 'payable_aging' %}active{% endif %}">
+            <span class="link-inner"><i class="bi bi-calendar-range"></i> Periods, Tax & Recon</span>
+          </a>
+          <a href="{% url 'branches:list' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'branches' %}active{% endif %}">
+            <span class="link-inner"><i class="bi bi-building"></i> Branch Outlets</span>
+          </a>
+          <a href="{% url 'employees:list' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'employees' and request.resolver_match.url_name == 'list' %}active{% endif %}">
+            <span class="link-inner"><i class="bi bi-person-badge"></i> Staff & Roles</span>
+          </a>
+          <a href="{% url 'employees:attendance' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'attendance' or request.resolver_match.url_name == 'leaves' or request.resolver_match.url_name == 'payroll' or request.resolver_match.url_name == 'shifts_holidays' or request.resolver_match.url_name == 'performance' %}active{% endif %}">
+            <span class="link-inner"><i class="bi bi-clock"></i> HR, Leaves & Payroll</span>
+          </a>
+          <a href="{% url 'reports:index' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'reports' and request.resolver_match.url_name != 'analytics' %}active{% endif %}">
+            <span class="link-inner"><i class="bi bi-graph-up"></i> Reports & P&L</span>
+          </a>
+          <a href="{% url 'reports:analytics' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'analytics' %}active{% endif %}">
+            <span class="link-inner"><i class="bi bi-bar-chart-line"></i> Analytics Hub</span>
+          </a>
+        </div>
 
-        <!-- System & Support -->
-        <div class="tc-nav-section-title">Support & Administration</div>
-        <a href="{% url 'audit:list' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'audit' %}active{% endif %}">
-          <span class="link-inner"><i class="bi bi-clock-history"></i> Audit Trail</span>
-        </a>
-        <a href="{% url 'support:list' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'support' %}active{% endif %}">
-          <span class="link-inner"><i class="bi bi-life-preserver"></i> Support Desk</span>
-        </a>
-        <a href="{% url 'businesses:settings' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'businesses' and request.resolver_match.url_name == 'settings' %}active{% endif %}">
-          <span class="link-inner"><i class="bi bi-gear"></i> Business Settings</span>
-        </a>
-        <a href="{% url 'accounts:security' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'security' %}active{% endif %}">
-          <span class="link-inner"><i class="bi bi-shield-check"></i> Security & 2FA</span>
-        </a>
-        <a href="{% url 'api:swagger_docs' %}" target="_blank" class="tc-sidebar-link">
-          <span class="link-inner"><i class="bi bi-braces"></i> REST API Docs</span>
-          <i class="bi bi-box-arrow-up-right small"></i>
-        </a>
+        <!-- System & Support (Collapsible) -->
+        <button class="tc-nav-section-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#navSupportSys" aria-expanded="{% if request.resolver_match.app_name == 'audit' or request.resolver_match.app_name == 'support' or request.resolver_match.url_name == 'settings' or request.resolver_match.url_name == 'security' %}true{% else %}false{% endif %}">
+          <span>Support & Administration</span>
+          <i class="bi bi-chevron-down tc-chevron"></i>
+        </button>
+        <div class="collapse {% if request.resolver_match.app_name == 'audit' or request.resolver_match.app_name == 'support' or request.resolver_match.url_name == 'settings' or request.resolver_match.url_name == 'security' %}show{% endif %}" id="navSupportSys">
+          <a href="{% url 'audit:list' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'audit' %}active{% endif %}">
+            <span class="link-inner"><i class="bi bi-clock-history"></i> Audit Trail</span>
+          </a>
+          <a href="{% url 'support:list' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'support' %}active{% endif %}">
+            <span class="link-inner"><i class="bi bi-life-preserver"></i> Support Desk</span>
+          </a>
+          <a href="{% url 'businesses:settings' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'businesses' and request.resolver_match.url_name == 'settings' %}active{% endif %}">
+            <span class="link-inner"><i class="bi bi-gear"></i> Business Settings</span>
+          </a>
+          <a href="{% url 'accounts:security' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'security' %}active{% endif %}">
+            <span class="link-inner"><i class="bi bi-shield-check"></i> Security & 2FA</span>
+          </a>
+          <a href="{% url 'api:swagger_docs' %}" target="_blank" class="tc-sidebar-link">
+            <span class="link-inner"><i class="bi bi-braces"></i> REST API Docs</span>
+            <i class="bi bi-box-arrow-up-right small"></i>
+          </a>
+        </div>
 
         {% if user.is_platform_admin or user.is_superuser %}
-        <!-- Platform Super Admin -->
-        <div class="tc-nav-section-title text-danger">Platform Super Admin</div>
-        <a href="{% url 'subscriptions:platform_dashboard' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'platform_dashboard' %}active{% endif %}">
-          <span class="link-inner"><i class="bi bi-shield-lock-fill text-danger"></i> SaaS Command Centre</span>
-        </a>
-        <a href="{% url 'subscriptions:platform_health' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'platform_health' %}active{% endif %}">
-          <span class="link-inner"><i class="bi bi-activity text-primary"></i> System Health & Backups</span>
-        </a>
-        <a href="/admin/" target="_blank" class="tc-sidebar-link">
-          <span class="link-inner"><i class="bi bi-database-gear text-success"></i> Django Master DB</span>
-          <i class="bi bi-box-arrow-up-right small"></i>
-        </a>
+        <!-- Platform Super Admin (Collapsible) -->
+        <button class="tc-nav-section-toggle text-danger" type="button" data-bs-toggle="collapse" data-bs-target="#navPlatformAdmin" aria-expanded="{% if 'platform' in request.path %}true{% else %}false{% endif %}">
+          <span>Platform Super Admin</span>
+          <i class="bi bi-chevron-down tc-chevron"></i>
+        </button>
+        <div class="collapse {% if 'platform' in request.path %}show{% endif %}" id="navPlatformAdmin">
+          <a href="{% url 'subscriptions:platform_dashboard' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'platform_dashboard' %}active{% endif %}">
+            <span class="link-inner"><i class="bi bi-shield-lock-fill text-danger"></i> SaaS Command Centre</span>
+          </a>
+          <a href="{% url 'subscriptions:platform_health' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'platform_health' %}active{% endif %}">
+            <span class="link-inner"><i class="bi bi-activity text-primary"></i> System Health & Backups</span>
+          </a>
+          <a href="/admin/" target="_blank" class="tc-sidebar-link">
+            <span class="link-inner"><i class="bi bi-database-gear text-success"></i> Django Master DB</span>
+            <i class="bi bi-box-arrow-up-right small"></i>
+          </a>
+        </div>
         {% endif %}
       </div>
 
@@ -209,10 +258,75 @@
             <i class="bi bi-list fs-4"></i>
           </button>
           
-          <!-- Breadcrumb / Active Context -->
-          <div class="d-none d-sm-block">
-            <span class="badge bg-secondary-subtle text-secondary me-2"><i class="bi bi-layers me-1"></i> SaaS Workspace</span>
-            <span class="text-muted small">TRADECORE Enterprise OS</span>
+          <!-- Header Section Mega-Dropdowns -->
+          <div class="d-none d-xl-flex align-items-center gap-1">
+            <!-- Inventory & Catalog Dropdown -->
+            <div class="dropdown">
+              <button class="tc-header-section-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="bi bi-box-seam me-1"></i> Inventory & Catalog
+              </button>
+              <ul class="dropdown-menu shadow-sm">
+                <li><a class="dropdown-item tc-spa-link" href="{% url 'products:list' %}"><i class="bi bi-box-seam me-2"></i> Products Catalog</a></li>
+                <li><a class="dropdown-item tc-spa-link" href="{% url 'products:category_list' %}"><i class="bi bi-tags me-2"></i> Categories</a></li>
+                <li><a class="dropdown-item tc-spa-link" href="{% url 'inventory:overview' %}"><i class="bi bi-archive me-2"></i> Stock & Warehouses</a></li>
+                <li><a class="dropdown-item tc-spa-link" href="{% url 'inventory:batches' %}"><i class="bi bi-upc me-2"></i> Batches & Expiry</a></li>
+                <li><a class="dropdown-item tc-spa-link" href="{% url 'inventory:serials' %}"><i class="bi bi-qr-code me-2"></i> Serial Numbers</a></li>
+                <li><a class="dropdown-item tc-spa-link" href="{% url 'inventory:counts' %}"><i class="bi bi-clipboard-check me-2"></i> Physical Stock Counts</a></li>
+                <li><a class="dropdown-item tc-spa-link" href="{% url 'inventory:reorders' %}"><i class="bi bi-cart-plus me-2"></i> Reorder Alerts</a></li>
+                <li><a class="dropdown-item tc-spa-link" href="{% url 'inventory:transfer_approvals' %}"><i class="bi bi-arrow-left-right me-2"></i> Transfer Approvals</a></li>
+              </ul>
+            </div>
+
+            <!-- Sales & Procurement Dropdown -->
+            <div class="dropdown">
+              <button class="tc-header-section-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="bi bi-receipt me-1"></i> Sales & Procurement
+              </button>
+              <ul class="dropdown-menu shadow-sm">
+                <li><h6 class="dropdown-header text-uppercase small">Sales & POS</h6></li>
+                <li><a class="dropdown-item tc-spa-link" href="{% url 'sales:pos' %}"><i class="bi bi-upc-scan me-2"></i> POS Terminal</a></li>
+                <li><a class="dropdown-item tc-spa-link" href="{% url 'sales:registers' %}"><i class="bi bi-cash-register me-2"></i> Cash Registers & Shifts</a></li>
+                <li><a class="dropdown-item tc-spa-link" href="{% url 'sales:list' %}"><i class="bi bi-receipt me-2"></i> Sales Invoices</a></li>
+                <li><a class="dropdown-item tc-spa-link" href="{% url 'sales:quotations' %}"><i class="bi bi-file-earmark-text me-2"></i> Quotations</a></li>
+                <li><a class="dropdown-item tc-spa-link" href="{% url 'sales:orders' %}"><i class="bi bi-cart-check me-2"></i> Sales Orders</a></li>
+                <li><a class="dropdown-item tc-spa-link" href="{% url 'sales:challans' %}"><i class="bi bi-truck me-2"></i> Delivery Challans</a></li>
+                <li><a class="dropdown-item tc-spa-link" href="{% url 'sales:credit_notes' %}"><i class="bi bi-file-minus me-2"></i> Credit Notes</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><h6 class="dropdown-header text-uppercase small">Procurement & CRM</h6></li>
+                <li><a class="dropdown-item tc-spa-link" href="{% url 'purchases:list' %}"><i class="bi bi-bag-check me-2"></i> Purchase Orders</a></li>
+                <li><a class="dropdown-item tc-spa-link" href="{% url 'purchases:requisitions' %}"><i class="bi bi-file-earmark-plus me-2"></i> Purchase Requisitions</a></li>
+                <li><a class="dropdown-item tc-spa-link" href="{% url 'purchases:grns' %}"><i class="bi bi-box-arrow-in-down me-2"></i> Goods Received (GRN)</a></li>
+                <li><a class="dropdown-item tc-spa-link" href="{% url 'purchases:debit_notes' %}"><i class="bi bi-file-plus me-2"></i> Supplier Debit Notes</a></li>
+                <li><a class="dropdown-item tc-spa-link" href="{% url 'customers:list' %}"><i class="bi bi-people me-2"></i> Customers (CRM)</a></li>
+                <li><a class="dropdown-item tc-spa-link" href="{% url 'customers:groups' %}"><i class="bi bi-tags me-2"></i> Customer Groups</a></li>
+                <li><a class="dropdown-item tc-spa-link" href="{% url 'customers:aging' %}"><i class="bi bi-hourglass-split me-2"></i> Receivable Aging</a></li>
+                <li><a class="dropdown-item tc-spa-link" href="{% url 'suppliers:list' %}"><i class="bi bi-building-gear me-2"></i> Suppliers</a></li>
+              </ul>
+            </div>
+
+            <!-- Finance & HR Dropdown -->
+            <div class="dropdown">
+              <button class="tc-header-section-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="bi bi-bank2 me-1"></i> Finance & HR
+              </button>
+              <ul class="dropdown-menu shadow-sm">
+                <li><a class="dropdown-item tc-spa-link" href="{% url 'finance:index' %}"><i class="bi bi-cash-coin me-2"></i> Chart of Accounts</a></li>
+                <li><a class="dropdown-item tc-spa-link" href="{% url 'finance:journals' %}"><i class="bi bi-journal-text me-2"></i> Journal Entries</a></li>
+                <li><a class="dropdown-item tc-spa-link" href="{% url 'finance:ledger' %}"><i class="bi bi-book me-2"></i> General Ledger</a></li>
+                <li><a class="dropdown-item tc-spa-link" href="{% url 'finance:trial_balance' %}"><i class="bi bi-scale me-2"></i> Trial Balance</a></li>
+                <li><a class="dropdown-item tc-spa-link" href="{% url 'finance:balance_sheet' %}"><i class="bi bi-bank2 me-2"></i> Balance Sheet</a></li>
+                <li><a class="dropdown-item tc-spa-link" href="{% url 'finance:cash_flow' %}"><i class="bi bi-cash-stack me-2"></i> Cash Flow</a></li>
+                <li><a class="dropdown-item tc-spa-link" href="{% url 'finance:reconciliation' %}"><i class="bi bi-check2-square me-2"></i> Bank Reconciliation</a></li>
+                <li><a class="dropdown-item tc-spa-link" href="{% url 'finance:fiscal_years' %}"><i class="bi bi-calendar-range me-2"></i> Fiscal Years & Periods</a></li>
+                <li><a class="dropdown-item tc-spa-link" href="{% url 'finance:tax_centers' %}"><i class="bi bi-percent me-2"></i> Taxes & Cost Centers</a></li>
+                <li><a class="dropdown-item tc-spa-link" href="{% url 'finance:payable_aging' %}"><i class="bi bi-hourglass-bottom me-2"></i> Payable Aging</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item tc-spa-link" href="{% url 'employees:attendance' %}"><i class="bi bi-clock me-2"></i> HR Attendance</a></li>
+                <li><a class="dropdown-item tc-spa-link" href="{% url 'employees:leaves' %}"><i class="bi bi-calendar-check me-2"></i> Leave Management</a></li>
+                <li><a class="dropdown-item tc-spa-link" href="{% url 'employees:payroll' %}"><i class="bi bi-wallet2 me-2"></i> Payroll</a></li>
+                <li><a class="dropdown-item tc-spa-link" href="{% url 'reports:analytics' %}"><i class="bi bi-bar-chart-line me-2"></i> Analytics Hub</a></li>
+              </ul>
+            </div>
           </div>
         </div>
 
@@ -287,6 +401,6 @@
   <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
   <!-- TRADECORE JS -->
-  <script src="{% static 'js/tradecore.js' %}?v=2.3"></script>
+  <script src="{% static 'js/tradecore.js' %}?v=3.1"></script>
 </body>
 </html>

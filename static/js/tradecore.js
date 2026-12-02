@@ -177,9 +177,9 @@
       });
     }
 
-    // Intercept clicks on sidebar links
+    // Intercept clicks on sidebar & header SPA links
     document.addEventListener('click', function (e) {
-      const link = e.target.closest('.tc-sidebar-link');
+      const link = e.target.closest('.tc-sidebar-link, .tc-spa-link');
       if (!link) return;
 
       const href = link.getAttribute('href');
@@ -187,8 +187,14 @@
         return;
       }
 
-      if (href.startsWith('/app/')) {
+      if (href.startsWith('/app/') || href.startsWith('/accounts/')) {
         e.preventDefault();
+        // Close open dropdown if clicked from top header dropdown
+        const openDropdown = link.closest('.dropdown-menu');
+        if (openDropdown && openDropdown.previousElementSibling) {
+          const dd = bootstrap.Dropdown.getInstance(openDropdown.previousElementSibling);
+          if (dd) dd.hide();
+        }
         navigateToPage(href, true);
       }
     });
