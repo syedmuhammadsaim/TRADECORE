@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   
   <!-- TRADECORE Enterprise CSS -->
-  <link rel="stylesheet" href="{% static 'css/tradecore.css' %}?v=3.1">
+  <link rel="stylesheet" href="{% static 'css/tradecore.css' %}?v=3.2">
   
   {% block extra_css %}{% endblock %}
 </head>
@@ -118,7 +118,7 @@
             <span class="link-inner"><i class="bi bi-file-minus"></i> Credit Notes</span>
           </a>
           <a href="{% url 'sales:registers' %}" class="tc-sidebar-link {% if request.resolver_match.url_name == 'registers' or request.resolver_match.url_name == 'shift_detail' %}active{% endif %}">
-            <span class="link-inner"><i class="bi bi-cash-register"></i> Cash Registers</span>
+            <span class="link-inner"><i class="bi bi-calculator"></i> Cash Registers</span>
           </a>
           <a href="{% url 'purchases:list' %}" class="tc-sidebar-link {% if request.resolver_match.app_name == 'purchases' and request.resolver_match.url_name == 'list' %}active{% endif %}">
             <span class="link-inner"><i class="bi bi-bag-check"></i> Purchases</span>
@@ -285,7 +285,7 @@
               <ul class="dropdown-menu shadow-sm">
                 <li><h6 class="dropdown-header text-uppercase small">Sales & POS</h6></li>
                 <li><a class="dropdown-item tc-spa-link" href="{% url 'sales:pos' %}"><i class="bi bi-upc-scan me-2"></i> POS Terminal</a></li>
-                <li><a class="dropdown-item tc-spa-link" href="{% url 'sales:registers' %}"><i class="bi bi-cash-register me-2"></i> Cash Registers & Shifts</a></li>
+                <li><a class="dropdown-item tc-spa-link" href="{% url 'sales:registers' %}"><i class="bi bi-calculator me-2"></i> Cash Registers & Shifts</a></li>
                 <li><a class="dropdown-item tc-spa-link" href="{% url 'sales:list' %}"><i class="bi bi-receipt me-2"></i> Sales Invoices</a></li>
                 <li><a class="dropdown-item tc-spa-link" href="{% url 'sales:quotations' %}"><i class="bi bi-file-earmark-text me-2"></i> Quotations</a></li>
                 <li><a class="dropdown-item tc-spa-link" href="{% url 'sales:orders' %}"><i class="bi bi-cart-check me-2"></i> Sales Orders</a></li>
@@ -313,7 +313,7 @@
                 <li><a class="dropdown-item tc-spa-link" href="{% url 'finance:index' %}"><i class="bi bi-cash-coin me-2"></i> Chart of Accounts</a></li>
                 <li><a class="dropdown-item tc-spa-link" href="{% url 'finance:journals' %}"><i class="bi bi-journal-text me-2"></i> Journal Entries</a></li>
                 <li><a class="dropdown-item tc-spa-link" href="{% url 'finance:ledger' %}"><i class="bi bi-book me-2"></i> General Ledger</a></li>
-                <li><a class="dropdown-item tc-spa-link" href="{% url 'finance:trial_balance' %}"><i class="bi bi-scale me-2"></i> Trial Balance</a></li>
+                <li><a class="dropdown-item tc-spa-link" href="{% url 'finance:trial_balance' %}"><i class="bi bi-clipboard-data me-2"></i> Trial Balance</a></li>
                 <li><a class="dropdown-item tc-spa-link" href="{% url 'finance:balance_sheet' %}"><i class="bi bi-bank2 me-2"></i> Balance Sheet</a></li>
                 <li><a class="dropdown-item tc-spa-link" href="{% url 'finance:cash_flow' %}"><i class="bi bi-cash-stack me-2"></i> Cash Flow</a></li>
                 <li><a class="dropdown-item tc-spa-link" href="{% url 'finance:reconciliation' %}"><i class="bi bi-check2-square me-2"></i> Bank Reconciliation</a></li>
@@ -331,15 +331,15 @@
         </div>
 
         <!-- Right Side Header Controls -->
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-flex align-items-center gap-2 flex-shrink-0">
           <!-- POS Shortcut -->
-          <a href="{% url 'sales:pos' %}" class="btn btn-sm btn-tc-primary">
-            <i class="bi bi-upc-scan me-1"></i> <span class="d-none d-md-inline">Terminal</span> POS
+          <a href="{% url 'sales:pos' %}" class="btn btn-sm btn-tc-primary text-nowrap">
+            <i class="bi bi-upc-scan me-1"></i> <span class="d-none d-xxl-inline">Terminal</span> POS
           </a>
 
           <!-- Public Website Link -->
-          <a href="{% url 'public:home' %}" target="_blank" class="btn btn-sm btn-tc-secondary" title="View Public Website">
-            <i class="bi bi-globe me-1"></i> <span class="d-none d-lg-inline">Website</span>
+          <a href="{% url 'public:home' %}" target="_blank" class="btn btn-sm btn-tc-secondary text-nowrap" title="View Public Website">
+            <i class="bi bi-globe"></i> <span class="d-none d-xxl-inline ms-1">Website</span>
           </a>
 
           <!-- Theme Toggle -->
@@ -348,14 +348,14 @@
           </button>
 
           <!-- Plan Badge -->
-          <a href="{% url 'subscriptions:my_subscription' %}" class="btn btn-sm btn-outline-success">
+          <a href="{% url 'subscriptions:my_subscription' %}" class="btn btn-sm btn-outline-success text-nowrap">
             <i class="bi bi-shield-check me-1"></i> Plan
           </a>
 
           <!-- User Dropdown Menu -->
           <div class="dropdown">
             <button class="btn btn-sm btn-outline-secondary border-0 dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-              <span class="fw-medium small d-none d-md-inline">{{ user.email|truncatechars:18 }}</span>
+              <span class="fw-medium small d-none d-xxl-inline">{{ user.email|truncatechars:18 }}</span>
             </button>
             <ul class="dropdown-menu dropdown-menu-end shadow-sm">
               <li><h6 class="dropdown-header small">{{ user.email }}</h6></li>
@@ -401,6 +401,6 @@
   <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
   <!-- TRADECORE JS -->
-  <script src="{% static 'js/tradecore.js' %}?v=3.1"></script>
+  <script src="{% static 'js/tradecore.js' %}?v=3.2"></script>
 </body>
 </html>

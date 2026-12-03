@@ -457,13 +457,14 @@ body {
 }
 
 .tc-header-section-btn {
-  font-size: 0.8125rem;
+  font-size: 0.78rem;
   font-weight: 600;
   color: var(--tc-text-muted);
   background: transparent;
   border: 1px solid transparent;
   border-radius: var(--tc-radius-sm);
-  padding: 0.35rem 0.65rem;
+  padding: 0.3rem 0.5rem;
+  white-space: nowrap;
   transition: all 0.15s ease;
 }
 
